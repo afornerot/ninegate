@@ -4,12 +4,12 @@
 # Les variables ${...} sont interpolées par envsubst au démarrage
 # ============================================================
 
-# Entrée racine
+# Entrée racine (o/dc dérivés de LDAP_BASEDN par entrypoint.sh)
 dn: ${LDAP_BASEDN}
 objectClass: dcObject
 objectClass: organization
-o: Ninegate
-dc: ninegate
+o: ${LDAP_ROOT_O}
+dc: ${LDAP_ROOT_DC}
 
 # OU Users
 dn: ${LDAP_USERSDN}
