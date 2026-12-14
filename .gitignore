@@ -46,3 +46,7 @@ phpstan.neon
 .phpunit.result.cache
 /phpunit.xml
 ###< symfony/phpunit-bridge ###
+/misc/oldninegate/
+
+# Clés de signature du handoff widget (ne pas committer)
+/config/jwt/*.pem

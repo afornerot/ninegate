@@ -1,0 +1,70 @@
+{% if url and reachable %}
+<style>
+.embed-widget { width: 100%; }
+.embed-widget iframe { display: block; width: 100%; border: 0; }
+</style>
+<div class="embed-widget" id="embed-widget-{{ pageWidget.id }}" data-height-mode="{{ heightMode }}">
+    <iframe
+        src="{{ url }}"
+        title="{{ pageWidget.title|default(pageWidget.widget.title) }}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        style="height: {{ heightMode == 'fixed' and pageWidget.height ? '100%' : initialHeight ~ 'px' }};"
+        data-embed-origin="{{ urlOrigin }}"
+    ></iframe>
+</div>
+
+<script>
+(function() {
+    var container = document.getElementById('embed-widget-{{ pageWidget.id }}');
+    if (!container) return;
+    var iframe = container.querySelector('iframe');
+    if (!iframe) return;
+
+    if (container.dataset.heightMode === 'auto') {
+        var card = container.closest('.page-widget-card');
+        if (card) card.classList.remove('page-widget-fixed-height');
+
+        var origin = iframe.dataset.embedOrigin || '';
+        var MIN = 50;
+        var MAX = 3000;
+
+        var applyHeight = function(h) {
+            h = parseInt(h, 10);
+            if (isNaN(h)) return;
+            h = Math.max(MIN, Math.min(MAX, h));
+            iframe.style.height = h + 'px';
+        };
+
+        window.addEventListener('message', function(event) {
+            if (event.source !== iframe.contentWindow) return;
+            if (origin && event.origin !== origin) return;
+            var data = event.data;
+            if (!data || data.type !== 'ninegate:embed:height') return;
+            applyHeight(data.height);
+        });
+
+        iframe.addEventListener('load', function() {
+            try {
+                if (iframe.contentWindow.location.origin === window.location.origin) {
+                    var doc = iframe.contentDocument;
+                    if (doc && doc.documentElement) {
+                        applyHeight(doc.documentElement.scrollHeight);
+                    }
+                }
+            } catch (e) {
+                // cross-origin, rely on postMessage
+            }
+        });
+    }
+})();
+</script>
+{% elseif canManage %}
+<div class="text-muted small p-2">
+    {% if not hasUrl %}
+        <i class="fas fa-link"></i> Renseignez l'URL de l'application à intégrer dans les paramètres du widget.
+    {% else %}
+        <i class="fas fa-plug-circle-xmark"></i> L'application distante semble indisponible.
+    {% endif %}
+</div>
+{% endif %}

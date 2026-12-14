@@ -242,6 +242,43 @@ class WidgetFixtures extends Fixture implements DependentFixtureInterface
                     'nbEvents' => ['type' => 'number', 'label' => 'Nombre d\'événements', 'default' => 10],
                 ],
             ],
+            [
+                'title' => 'Intégration',
+                'description' => 'Intègre une application externe via une iframe.',
+                'route' => 'pagewidget_embed',
+                'icon' => 'browser',
+                'titleBgColor' => null,
+                'titleFontColor' => null,
+                'bodyBgColor' => null,
+                'bodyFontColor' => null,
+                'withBorder' => true,
+                'withTitle' => true,
+                'height' => null,
+                'hideIfEmpty' => true,
+                'config' => [
+                    'url' => ['type' => 'text', 'label' => 'URL de l\'application (placeholders : {userId}, {username}, {email}, {firstname}, {lastname}, {displayName})', 'default' => ''],
+                    'heightMode' => ['type' => 'choice', 'label' => 'Hauteur', 'choices' => ['Auto (contenu via postMessage) ou fixe si la hauteur est renseignée' => 'auto', 'Fixe (hauteur du widget)' => 'fixed'], 'default' => 'auto'],
+                ],
+            ],
+            [
+                'title' => 'Données',
+                'description' => 'Affiche le contenu produit par une application externe.',
+                'route' => 'pagewidget_data',
+                'icon' => 'browser',
+                'titleBgColor' => null,
+                'titleFontColor' => null,
+                'bodyBgColor' => null,
+                'bodyFontColor' => null,
+                'withBorder' => true,
+                'withTitle' => true,
+                'height' => null,
+                'hideIfEmpty' => true,
+                'config' => [
+                    'url' => ['type' => 'text', 'label' => 'URL de l\'application à interroger', 'default' => ''],
+                    'audience' => ['type' => 'text', 'label' => 'Audience du jeton : identifiant logique stable de l\'application (ex. suivi, schedule)', 'default' => ''],
+                    'ttl' => ['type' => 'integer', 'label' => 'Durée de vie du jeton (s)', 'default' => 60, 'min' => 10],
+                ],
+            ],
         ];
 
         foreach ($data as $item) {
