@@ -7,6 +7,7 @@ use App\Repository\PageWidgetRepository;
 use App\Service\WidgetTokenIssuer;
 use App\Voter\WidgetVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -103,7 +104,63 @@ class DataWidgetController extends AbstractController
             return new Response($html);
         }
 
-        return $this->wrapNavigable($pageWidgetId, $isAdmin, $html);
+        return $this->wrapNavigable($pageWidgetId, $isAdmin, $html, $this->extractOrigin($url));
+    }
+
+    #[Route('/user/widget/data/{pageWidgetId}/action', name: 'app_user_pagewidget_data_action', methods: ['POST'])]
+    #[Route('/admin/widget/data/{pageWidgetId}/action', name: 'app_admin_pagewidget_data_action', methods: ['POST'])]
+    public function action(int $pageWidgetId, PageWidgetRepository $pageWidgetRepository, Request $request, ?string $_route): JsonResponse
+    {
+        $pageWidget = $pageWidgetRepository->find($pageWidgetId);
+        if (!$pageWidget) {
+            return new JsonResponse(['error' => 'Widget introuvable'], Response::HTTP_NOT_FOUND);
+        }
+
+        $content = $pageWidget->getContent() ?? [];
+        $config = $pageWidget->getWidget()?->getConfig() ?? [];
+
+        $url = trim((string) ($content['url'] ?? $config['url']['default'] ?? ''));
+        $audience = trim((string) ($content['audience'] ?? $config['audience']['default'] ?? ''));
+        $ttl = (int) ($content['ttl'] ?? $config['ttl']['default'] ?? 60);
+
+        if ('' === $url || '' === $audience || !$this->isAllowedUrl($url)) {
+            return new JsonResponse(['error' => 'Widget mal configuré'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Non autorisé'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $payload = json_decode($request->getContent(), true) ?: [];
+        $actionUrl = rtrim($url, '/').'/action';
+
+        try {
+            $token = $this->tokenIssuer->issue($this->userClaims($user), $audience, max(10, min(300, $ttl)));
+
+            $response = $this->httpClient->request('POST', $actionUrl, [
+                'headers' => [
+                    'Authorization' => 'Bearer '.$token,
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                    'X-Ninegate-User' => (string) $user->getId(),
+                ],
+                'json' => $payload,
+                'timeout' => 5,
+                'max_duration' => 8,
+                'max_redirects' => 0,
+            ]);
+
+            $status = $response->getStatusCode();
+            $body = $response->getContent(false);
+        } catch (\Throwable $e) {
+            return new JsonResponse(['error' => 'Application distante injoignable.'], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return new JsonResponse(
+            json_decode($body, true) ?: ['error' => 'Réponse invalide de l\'application.'],
+            $status
+        );
     }
 
     /**
@@ -111,36 +168,125 @@ class DataWidgetController extends AbstractController
      * mensuelle (boutons `data-month`) en AJAX vers la même route Ninegate,
      * afin que le navigateur reste dans la session Ninegate.
      */
-    private function wrapNavigable(int $pageWidgetId, bool $isAdmin, string $html): Response
+    private function wrapNavigable(int $pageWidgetId, bool $isAdmin, string $html, string $appOrigin = ''): Response
     {
         $route = $isAdmin ? 'app_admin_pagewidget_data' : 'app_user_pagewidget_data';
+        $actionRoute = $isAdmin ? 'app_admin_pagewidget_data_action' : 'app_user_pagewidget_data_action';
         $endpoint = $this->generateUrl($route, ['pageWidgetId' => $pageWidgetId]);
+        $actionEndpoint = $this->generateUrl($actionRoute, ['pageWidgetId' => $pageWidgetId]);
+
+        $openButton = '' !== $appOrigin
+            ? sprintf(
+                '<div class="widget-actions"><a class="btn btn-sm btn-outline-secondary" href="%s" target="_blank" rel="noopener noreferrer" title="Ouvrir l\'application dans un nouvel onglet"><i class="fas fa-external-link-alt"></i></a></div>',
+                htmlspecialchars($appOrigin, ENT_QUOTES)
+            )
+            : '';
 
         $wrapper = <<<'HTML'
-<div class="ninegate-data-widget" data-data-widget-endpoint="%s">%s</div>
+<div class="ninegate-data-widget" data-data-widget-endpoint="%s" data-data-widget-action="%s">%s<div class="ninegate-data-widget-body">%s</div></div>
 <script>
 (function() {
     var root = document.currentScript.previousElementSibling;
-    if (!root || root.dataset.ninegateNavInit) { return; }
-    root.dataset.ninegateNavInit = '1';
+    if (!root || root.dataset.ninegateDataInit) { return; }
+    root.dataset.ninegateDataInit = '1';
     var endpoint = root.getAttribute('data-data-widget-endpoint');
-    root.addEventListener('click', function(e) {
-        var btn = e.target.closest('.schedule-nav[data-month]');
-        if (!btn || btn.disabled) { return; }
-        e.preventDefault();
-        var month = btn.getAttribute('data-month');
-        if (!month) { return; }
-        btn.disabled = true;
-        fetch(endpoint + '?partial=1&month=' + encodeURIComponent(month), { credentials: 'same-origin' })
+    var actionEndpoint = root.getAttribute('data-data-widget-action');
+
+    function activateScripts(container) {
+        container.querySelectorAll('script').forEach(function(oldScript) {
+            var s = document.createElement('script');
+            for (var i = 0; i < oldScript.attributes.length; i++) {
+                s.setAttribute(oldScript.attributes[i].name, oldScript.attributes[i].value);
+            }
+            s.textContent = oldScript.textContent;
+            oldScript.parentNode.replaceChild(s, oldScript);
+        });
+    }
+
+    function reload() {
+        return fetch(endpoint + '?partial=1', { credentials: 'same-origin' })
             .then(function(r) { return r.ok ? r.text() : Promise.reject(r); })
-            .then(function(html) { root.innerHTML = html; })
-            .catch(function() { btn.disabled = false; });
+            .then(function(html) {
+                var body = root.querySelector('.ninegate-data-widget-body');
+                if (body) { body.innerHTML = html; activateScripts(body); }
+                else { root.innerHTML = html; activateScripts(root); }
+            });
+    }
+
+    root.addEventListener('click', function(e) {
+        var navBtn = e.target.closest('.schedule-nav[data-month]');
+        if (navBtn && !navBtn.disabled) {
+            e.preventDefault();
+            var month = navBtn.getAttribute('data-month');
+            if (!month) { return; }
+            navBtn.disabled = true;
+            fetch(endpoint + '?partial=1&month=' + encodeURIComponent(month), { credentials: 'same-origin' })
+                .then(function(r) { return r.ok ? r.text() : Promise.reject(r); })
+                .then(function(html) {
+                    var body = root.querySelector('.ninegate-data-widget-body');
+                    if (body) { body.innerHTML = html; activateScripts(body); }
+                    else { root.innerHTML = html; activateScripts(root); }
+                })
+                .catch(function() { navBtn.disabled = false; });
+            return;
+        }
+
+        var actionBtn = e.target.closest('[data-widget-action]');
+        if (actionBtn && !actionBtn.disabled) {
+            e.preventDefault();
+            var payload = { action: actionBtn.getAttribute('data-widget-action') };
+            var cb = function(name) {
+                var el = root.querySelector('[data-widget-field="' + name + '"]');
+                return el ? !!el.checked : false;
+            };
+            payload.istelework = cb('istelework');
+            payload.ispenaltypassive = cb('ispenaltypassive');
+            payload.ispenaltyactive = cb('ispenaltyactive');
+            actionBtn.disabled = true;
+            fetch(actionEndpoint, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+                .then(function(res) {
+                    if (!res.ok) { throw res.data; }
+                    return reload();
+                })
+                .catch(function(err) {
+                    actionBtn.disabled = false;
+                    var msg = (err && err.error) ? err.error : 'Action impossible.';
+                    alert(msg);
+                });
+        }
     });
 })();
 </script>
 HTML;
 
-        return new Response(sprintf($wrapper, htmlspecialchars($endpoint, ENT_QUOTES), $html));
+        return new Response(sprintf(
+            $wrapper,
+            htmlspecialchars($endpoint, ENT_QUOTES),
+            htmlspecialchars($actionEndpoint, ENT_QUOTES),
+            $openButton,
+            $html
+        ));
+    }
+
+    private function extractOrigin(string $url): string
+    {
+        $parts = parse_url($url);
+        if (!$parts || empty($parts['host'])) {
+            return '';
+        }
+
+        $origin = ($parts['scheme'] ?? 'https').'://'.$parts['host'];
+        if (!empty($parts['port'])) {
+            $origin .= ':'.$parts['port'];
+        }
+
+        return $origin;
     }
 
     /**
