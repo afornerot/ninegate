@@ -44,13 +44,6 @@ echo "[openldap] Initialisation de l'annuaire LDAP..."
 : "${LDAP_WRITER_PASSWORD:?LDAP_WRITER_PASSWORD doit être défini}"
 : "${APP_ADMIN:?APP_ADMIN doit être défini (utilisé par template-db.ldif)}"
 
-# o/dc de l'entrée racine : dérivés du suffixe
-# (ex: dc=nine,dc=org -> dc=nine, o=Nine) ; LDAP_ROOT_O surchargeable via .env
-LDAP_ROOT_DC="${LDAP_BASEDN%%,*}"
-LDAP_ROOT_DC="${LDAP_ROOT_DC#*=}"
-: "${LDAP_ROOT_O:=${LDAP_ROOT_DC^}}"
-export LDAP_ROOT_O LDAP_ROOT_DC
-
 # Nettoyage systématique de la config (la BDD reste persistée)
 rm -rf /etc/openldap/slapd.d/*
 # Le volume monté sur /var/lib/openldap masque le répertoire créé dans l'image :

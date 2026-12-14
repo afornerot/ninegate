@@ -78,6 +78,27 @@ class PageTemplateFixtures extends Fixture
 </div>',
             ],
             [
+                'name' => 'Grille 3 Colonnes - Côtés sur 2 lignes',
+                'logo' => 'medias/icon/grid.png',
+                'template' => $responsive.'<div class="page-grid" style="display: grid; grid-template-columns: 1fr 1.5fr 1fr; align-items: start; row-gap: 0;">
+    <div style="display: grid; grid-template-columns: 0.5fr 0.5fr; grid-template-rows: auto auto; align-items: start; gap: 0 0.5rem; align-self: start;">
+        <div id="R1C1"></div>
+        <div id="R1C2"></div>
+        <div id="R2C1" style="grid-column: 1 / span 2;"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-items: start; gap: 0 0.5rem; align-self: start;">
+        <div id="R1C3" style="grid-column: 1 / span 2;"></div>
+        <div id="R2C2"></div>
+        <div id="R2C3"></div>
+    </div>
+    <div style="display: grid; grid-template-columns: 0.5fr 0.5fr; grid-template-rows: auto auto; align-items: start; gap: 0 0.5rem; align-self: start;">
+        <div id="R1C4"></div>
+        <div id="R1C5"></div>
+        <div id="R2C4" style="grid-column: 1 / span 2;"></div>
+    </div>
+</div>',
+            ],
+            [
                 'name' => 'Deux Colonnes Égales',
                 'logo' => 'medias/icon/grid.png',
                 'template' => $responsive.'<div class="page-grid" style="grid-template-columns: 1fr 1fr;">

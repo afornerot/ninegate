@@ -23,6 +23,7 @@ COPY .env /app/.env
 COPY misc/docker/openldap/entrypoint.sh /entrypoint.sh
 COPY misc/docker/openldap/template-slapd.conf /opt/openldap/template-slapd.conf
 COPY misc/docker/openldap/template-db.ldif /opt/openldap/template-db.ldif
+COPY misc/docker/openldap/cadoles.schema /opt/openldap/cadoles.schema
 
 RUN chmod +x /entrypoint.sh
 
