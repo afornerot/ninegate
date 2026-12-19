@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ninegate — Le portail d'accueil personnalisable</title>
+    <meta
+      name="description"
+      content="Ninegate : portail d'accueil personnalisable pour collectivités et organisations. Pages à widgets, blogs, calendriers partagés, annonces, chartes et coffre-fort chiffré."
+    />
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: var(--weight-light);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, h4, p, figure, ul { margin: 0; }
+      a { color: var(--color-accent-text); text-underline-offset: 3px; }
+      a:hover { color: var(--color-text); }
+      img { max-width: 100%; height: auto; }
+
+      h1, h2 {
+        font-family: var(--font-display);
+        font-weight: var(--weight-regular);
+        line-height: var(--leading-tight);
+        letter-spacing: -0.1px;
+        color: var(--color-accent);
+      }
+      h1 { font-size: clamp(2.4rem, 1.9rem + 3.4vw, 4.4rem); }
+      h2 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem); }
+      h3, h4 {
+        font-family: var(--font-display);
+        font-weight: var(--weight-regular);
+        line-height: var(--leading-tight);
+        letter-spacing: -0.1px;
+        color: var(--color-accent);
+      }
+      h3 { font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.9rem); }
+      h4 { font-size: var(--text-lg); }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--color-accent);
+      }
+      .lead {
+        max-width: 68ch;
+        font-size: var(--text-lg);
+        font-weight: var(--weight-light);
+        line-height: var(--leading-body);
+        color: var(--color-text-secondary);
+      }
+      .muted { color: var(--color-text-muted); font-size: var(--text-sm); letter-spacing: 0.01em; }
+
+      :focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+      .skip {
+        position: absolute; left: var(--space-4); top: var(--space-4); z-index: 30;
+        transform: translateY(-200%);
+        padding: var(--space-3) var(--space-5);
+        background: var(--color-surface); color: var(--color-primary);
+        border: 1px solid var(--color-primary); border-radius: var(--radius-md);
+        font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none;
+        transition: transform var(--motion-fast) var(--ease-standard);
+      }
+      .skip:focus { transform: translateY(0); }
+
+      /* ---------- En-tête ---------- */
+      .app-header {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--color-surface-inverse);
+        border-bottom: 3px solid var(--color-secondary);
+        padding: var(--space-3) var(--gutter);
+      }
+      .header-inner {
+        max-width: var(--container-max); margin: 0 auto;
+        display: flex; align-items: center; gap: var(--space-6);
+      }
+      .brand { display: inline-flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
+      .section .brand-name { color: var(--color-accent); }
+      .section .brand-tagline { color: var(--color-text-muted); }
+      .brand-logo {
+        display: block; width: 40px; height: 40px; object-fit: contain;
+      }
+      .brand-text { display: grid; gap: 1px; line-height: 1.1; }
+      .brand-name {
+        font-family: var(--font-display); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase;
+        font-size: var(--text-lg); color: var(--color-text-inverse);
+      }
+      .brand-tagline {
+        font-family: var(--font-mono); font-size: 10px; line-height: 1.2;
+        letter-spacing: var(--tracking-label); color: var(--color-text-inverse-muted);
+      }
+      .header-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
+      .header-nav a {
+        display: inline-flex; align-items: center;
+        min-height: var(--control-height-sm); padding: 0 var(--space-3);
+        border-radius: var(--radius-md);
+        color: var(--color-text-inverse);
+        font-size: var(--text-sm); font-weight: var(--weight-semibold);
+        text-decoration: none;
+        transition: background-color var(--motion-fast) var(--ease-standard);
+      }
+      .header-nav a:hover { background: var(--color-surface-inverse-hover); color: var(--color-text-inverse); }
+      .app-header :focus-visible, .app-footer :focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring-inverse); }
+
+      /* ---------- Sections ---------- */
+      .section { padding-block: var(--space-16); }
+      .section--surface { background: var(--color-surface); }
+      .section--inverse { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+      .section--inverse h2, .section--inverse h3 { color: var(--color-accent); }
+      .section--inverse .lead { color: var(--color-text-inverse-muted); }
+      .inner {
+        max-width: var(--container-max); margin-inline: auto; padding-inline: var(--gutter);
+        display: grid; gap: var(--space-8);
+      }
+      .section-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: var(--space-3);
+      }
+      .section-head .eyebrow { color: var(--color-text-muted); }
+      .section--inverse .section-head .eyebrow { color: var(--color-text-inverse-muted); }
+
+      /* ---------- Bannière ---------- */
+      .hero {
+        position: relative;
+        background-color: var(--color-brand-navy);
+        background-image: url("img/hero-workspace.jpg");
+        background-size: cover;
+        background-position: center;
+        color: var(--color-text-inverse);
+        padding-block: var(--space-16);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(15, 47, 63, 0.9) 0%, rgba(15, 47, 63, 0.65) 50%, rgba(15, 47, 63, 0.3) 100%);
+        pointer-events: none;
+      }
+      .hero > * { position: relative; z-index: 1; }
+      .hero h1 { color: var(--color-text-inverse); margin: var(--space-4) 0; max-width: 20ch; }
+      .hero .lead { color: var(--color-text-inverse-muted); }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+
+
+      /* ---------- Grilles ---------- */
+      .grid-3, .grid-2 {
+        display: grid; gap: var(--content-gap); align-items: stretch;
+      }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      /* ---------- Cartes ---------- */
+      .card {
+        display: grid; gap: var(--space-3); align-content: start;
+        padding: var(--space-6);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .section--surface .card { background: var(--color-bg); }
+      .card h3 { margin: 0; }
+      .card p { color: var(--color-text-secondary); }
+      .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+      .card-media {
+        margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        overflow: hidden;
+      }
+      .card-media img { display: block; width: 100%; height: 180px; object-fit: cover; }
+      .card-meta {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: var(--space-3); flex-wrap: wrap;
+      }
+
+      .stat-label {
+        font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-text-muted);
+      }
+      .stat-value {
+        font-family: var(--font-display); font-size: var(--text-2xl);
+        font-weight: var(--weight-bold); line-height: var(--leading-tight);
+        color: var(--color-accent);
+      }
+
+      .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+      .list li {
+        display: flex; gap: var(--space-3); align-items: flex-start;
+        font-size: var(--text-sm); color: var(--color-text-secondary);
+      }
+      .list li::before {
+        content: ""; flex: none; width: 6px; height: 6px; margin-top: 7px;
+        border-radius: var(--radius-pill); background: var(--color-primary);
+      }
+
+      /* ---------- Boutons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+        min-height: var(--control-height); padding: 0 var(--space-5);
+        border: 1px solid transparent; border-radius: var(--radius-md);
+        font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-label); text-decoration: none; cursor: pointer;
+        transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+      }
+      .btn-accent { background: var(--color-accent); color: var(--color-on-accent); }
+      .btn-accent:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
+      .btn-outline { background: transparent; color: var(--color-text-inverse); border-color: var(--color-text-inverse-muted); }
+      .btn-outline:hover { background: var(--color-surface-inverse-hover); color: var(--color-text-inverse); border-color: var(--color-text-inverse); }
+      .btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+      .btn-secondary:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+      /* ---------- Étiquettes ---------- */
+      .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+      .tag {
+        display: inline-flex; align-items: center; gap: var(--space-2);
+        padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
+        font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase; white-space: nowrap;
+        background: var(--color-surface-sunken); color: var(--color-text-secondary);
+      }
+      .tag::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-pill); background: currentColor; }
+      .tag-running { background: var(--color-accent); color: var(--color-on-accent); }
+      .tag-success { background: var(--color-success-soft); color: var(--color-success); }
+      .tag-info { background: var(--color-info-soft); color: var(--color-info); }
+      .tag-neutral { background: var(--color-surface-sunken); color: var(--color-text-secondary); }
+
+
+
+      /* ---------- Liste des widgets ---------- */
+      .widget-list {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4) var(--space-6);
+      }
+      .widget-list li {
+        display: grid; gap: 2px; align-content: start;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+      }
+      .widget-list strong {
+        font-family: var(--font-mono); font-size: var(--text-sm);
+        font-weight: var(--weight-bold); letter-spacing: var(--tracking-label);
+        color: var(--color-text);
+      }
+      .widget-list span { font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+      /* ---------- Alertes ---------- */
+      .alert {
+        display: flex; gap: var(--space-3); align-items: flex-start;
+        padding: var(--space-4);
+        border: 1px solid var(--color-border); border-left-width: 4px;
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm); color: var(--color-text-secondary);
+      }
+      .alert strong { display: block; color: var(--color-text); font-weight: var(--weight-semibold); }
+      .alert-icon {
+        font-family: var(--font-mono); font-weight: var(--weight-bold);
+        font-size: var(--text-xs); letter-spacing: var(--tracking-caps);
+        text-transform: uppercase; padding-top: 2px;
+      }
+      .alert-info { background: var(--color-info-soft); border-color: var(--color-info); }
+      .alert-info .alert-icon { color: var(--color-info); }
+
+      /* ---------- Architecture ---------- */
+      .arch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+      .arch-item {
+        border-left: 3px solid var(--color-primary);
+        padding: var(--space-3) var(--space-4);
+        background: var(--color-surface);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+      .arch-item .eyebrow { margin-bottom: var(--space-1); color: var(--color-text-muted); }
+      .arch-item strong { display: block; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text); }
+      .code-inline {
+        font-family: var(--font-mono); font-size: var(--text-sm);
+        background: var(--color-surface-sunken); color: var(--color-text);
+        padding: 1px var(--space-2); border-radius: var(--radius-sm);
+      }
+
+      /* ---------- Bandeau de clôture ---------- */
+      .cta {
+        display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+        gap: var(--space-8); align-items: center;
+      }
+      .cta p { color: var(--color-text-inverse-muted); margin-top: var(--space-3); max-width: 60ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
+
+      /* ---------- Pied de page ---------- */
+      .app-footer {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse-muted);
+        border-top: 1px solid var(--color-surface-inverse-hover);
+        padding: var(--space-6) var(--gutter);
+      }
+      .footer-inner {
+        max-width: var(--container-max); margin: 0 auto;
+        display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between;
+        font-size: var(--text-sm);
+      }
+      .app-footer a { color: var(--color-text-inverse); text-decoration: none; }
+      .app-footer a:hover { text-decoration: underline; }
+      .app-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+      /* ---------- Adaptation ---------- */
+      @media (max-width: 1023px) {
+        .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .widget-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .arch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cta { grid-template-columns: minmax(0, 1fr); }
+        .cta-actions { justify-content: flex-start; }
+        .header-nav { margin-inline-start: 0; }
+        .header-inner { flex-wrap: wrap; gap: var(--space-3); }
+      }
+      @media (max-width: 720px) {
+        .section { padding-block: var(--space-12); }
+        .grid-2, .arch { grid-template-columns: minmax(0, 1fr); }
+        .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .widget-list { grid-template-columns: minmax(0, 1fr); }
+        .brand-tagline { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu principal</a>
+
+    <header class="app-header">
+      <div class="header-inner">
+        <a class="brand" href="#main">
+          <img class="brand-logo" src="logo.png" alt="Ninegate" />
+          <span class="brand-text">
+            <span class="brand-name">Ninegate</span>
+            <span class="brand-tagline">{{ portail d'accueil personnalisable }}</span>
+          </span>
+        </a>
+        <nav class="header-nav" aria-label="Sommaire">
+          <a href="#pages">Pages</a>
+          <a href="#services">Services</a>
+          <a href="#widgets">Widgets</a>
+          <a href="#identite">Identité</a>
+          <a href="#technique">Technique</a>
+          <a href="#cadoles">Cadoles</a>
+          <a href="https://github.com/afornerot/ninegate" target="_blank" rel="noopener">Dépôt</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ BANNIÈRE ============ -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="inner">
+          <div>
+            <p class="eyebrow">Portail d'accueil personnalisable</p>
+            <h1 id="hero-title">Ninegate</h1>
+            <p class="lead">
+              Une porte d'entrée unique vers vos applications, vos contenus et vos services.
+              Chaque utilisateur retrouve ses pages, ses raccourcis et ses outils dès la connexion.
+              Administrateurs et utilisateurs composent leurs pages par widgets, sans toucher au code.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-accent" href="#widgets">Découvrir les widgets</a>
+              <a class="btn btn-outline" href="#technique">Architecture</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PAGES & WIDGETS ============ -->
+      <section class="section" id="pages" aria-labelledby="s-pages">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Composer</p>
+              <h2 id="s-pages">Des pages sur mesure, partagées au bon public</h2>
+            </div>
+            <p class="eyebrow">Gabarits &amp; partage</p>
+          </div>
+          <p class="lead">
+            Un moteur de pages à grille et widgets. Les pages sont accessibles par rôle, par groupe
+            ou en usage personnel ; chaque utilisateur peut élire une page préférée qui s'ouvre à la connexion.
+          </p>
+
+          <div class="grid-3">
+            <article class="card">
+              <p class="eyebrow">Gabarits</p>
+              <h3>Grilles prêtes à l'emploi</h3>
+              <p>Plus de dix gabarits de grille : trois colonnes égales, centre large, quatre colonnes,
+                grilles sur plusieurs lignes et dispositions asymétriques.</p>
+              <ul class="list">
+                <li>Placement des widgets par glisser-déposer</li>
+                <li>Largeur de page réglable</li>
+                <li>Grilles adaptatives : 2 colonnes sur tablette, 1 sur mobile</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Partage</p>
+              <h3>Au bon groupe, au bon rôle</h3>
+              <p>Chaque page, comme chaque contenu, se partage par groupe ou par rôle, ou reste
+                strictement personnelle.</p>
+              <div class="tags">
+                <span class="tag tag-neutral">Rôles</span>
+                <span class="tag tag-neutral">Groupes</span>
+                <span class="tag tag-neutral">Personnel</span>
+              </div>
+              <p>Les pages publiques sont consultables sans authentification.</p>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Confort</p>
+              <h3>Une page élue à la connexion</h3>
+              <p>Un cœur dans la navigation permet à chacun de définir sa page préférée :
+                c'est elle qui s'affiche par défaut à l'arrivée sur le portail.</p>
+              <div>
+                <p class="stat-label">Widgets disponibles</p>
+                <p class="stat-value">17</p>
+              </div>
+              <p>Notes, bureau, RSS, coffre-fort, données applicatives…</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SERVICES ============ -->
+      <section class="section" id="services" aria-labelledby="s-services">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Services intégrés</p>
+              <h2 id="s-services">Au-delà des pages : contenus, vie collective et sécurité</h2>
+            </div>
+            <p class="eyebrow">Six briques incluses</p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <div class="card-media">
+                <img src="img/blog-writing.jpg" alt="Carnet et stylo posés sur une table de travail" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Éditorial</p>
+                <span class="tag tag-info">Markdown</span>
+              </div>
+              <h3>Blogs</h3>
+              <p>Création de blogs et d'articles au format Markdown. Chaque blog se lie à des groupes
+                ou à des rôles et s'expose publiquement sur <span class="code-inline">/blogs</span>.</p>
+              <ul class="list">
+                <li>Gestion des articles et des images</li>
+                <li>Widget Blog pour la une des pages</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/calendar-schedule.jpg" alt="Calendrier mensuel affiché sur un bureau" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Agenda</p>
+                <span class="tag tag-info">FullCalendar</span>
+              </div>
+              <h3>Calendriers</h3>
+              <p>Calendriers personnels ou partagés par groupe et par rôle. Événements datés, colorés
+                et décrits en Markdown, avec vue publique sur <span class="code-inline">/calendars</span>.</p>
+              <ul class="list">
+                <li>Déplacement des événements, export JSON</li>
+                <li>Widget Calendrier pour les prochains rendez-vous</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/annonces-bulletin.jpg" alt="Panneau d'affichage avec des feuilles épinglées" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Communication</p>
+                <span class="tag tag-neutral">Diffusion</span>
+              </div>
+              <h3>Annonces</h3>
+              <p>Annonces organisées en catégories, avec icônes et couleurs personnalisables,
+                ciblées par groupe ou par rôle. Les utilisateurs peuvent masquer ce qui ne les concerne pas.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/items-directory.jpg" alt="Tuiles et fiches disposées en grille sur un bureau" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Annuaire</p>
+                <span class="tag tag-neutral">Icônes</span>
+              </div>
+              <h3>Items &amp; liens</h3>
+              <p>Catégories d'items — applications, sites, ressources — avec icônes personnalisées,
+                visibilité par groupe ou rôle, et réordonnancement.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/chartes-signature.jpg" alt="Document vierge et stylo posés sur un bureau" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Conformité</p>
+                <span class="tag tag-running">Signature</span>
+              </div>
+              <h3>Chartes à signer</h3>
+              <p>Publication de chartes en Markdown avec signature obligatoire optionnelle.
+                Tant qu'une charte obligatoire n'est pas signée, l'accès à l'application est bloqué.</p>
+              <ul class="list">
+                <li>Suivi des signatures par utilisateur</li>
+                <li>Réinitialisation des signatures</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/vault-lock.jpg" alt="Cadenas verrouillé sur fond sombre" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Sécurité</p>
+                <span class="tag tag-success">AES-256-GCM</span>
+              </div>
+              <h3>Coffre-fort chiffré</h3>
+              <p>Coffres de mots de passe partagés comme les pages, avec entrées, dossiers et notes.
+                Chiffrement serveur uniquement, clé dédiée, mot de passe masqué avec révélation et copie à la demande.</p>
+              <ul class="list">
+                <li>Partage par groupe, rôle ou propriétaire</li>
+                <li>Widget Coffre-fort avec recherche et navigation</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ============ WIDGETS ============ -->
+      <section class="section section--surface" id="widgets" aria-labelledby="s-widgets">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Catalogue</p>
+              <h2 id="s-widgets">Une bibliothèque de widgets réutilisables</h2>
+            </div>
+            <p class="eyebrow">17 widgets livrés en standard</p>
+          </div>
+          <p class="lead">
+            Chaque widget porte sa configuration propre : l'administrateur choisit ce qui est
+            réglable par l'utilisateur, l'utilisateur ajuste ce qui le concerne dans sa page.
+          </p>
+
+          <ul class="widget-list">
+            <li><strong>Bureau</strong><span>Centre de navigation : raccourcis, favoris et accès rapides par catégorie</span></li>
+            <li><strong>Favoris</strong><span>Signets personnels toujours à portée de main</span></li>
+            <li><strong>Notes</strong><span>Pense-bête en Markdown</span></li>
+            <li><strong>Liens</strong><span>Liste de liens web organisés</span></li>
+            <li><strong>Flux RSS</strong><span>Agrégation d'actualités multi-flux</span></li>
+            <li><strong>Blog</strong><span>Derniers articles publiés ou liés à la page</span></li>
+            <li><strong>Calendrier</strong><span>Prochains événements des calendriers accessibles</span></li>
+            <li><strong>Tâches</strong><span>Liste de tâches personnelle ou liée à la page</span></li>
+            <li><strong>Annonces</strong><span>Diffusion des annonces accessibles, masquage automatique si vide</span></li>
+            <li><strong>Coffre-fort</strong><span>Identifiants et mots de passe partagés, masqués par défaut</span></li>
+            <li><strong>Horloge / Météo</strong><span>Heure et fuseaux, prévisions météo par ville</span></li>
+            <li><strong>Fichiers / Galerie / Carousel</strong><span>Stockage, partage et présentation d'images</span></li>
+            <li><strong>Intégration</strong><span>Application externe embarquée en iframe</span></li>
+            <li><strong>Données</strong><span>Contenu externe avec handoff d'identité</span></li>
+          </ul>
+
+          <div class="alert alert-info" role="status">
+            <span class="alert-icon" aria-hidden="true">i</span>
+            <span>
+              <strong>Widgets personnalisés</strong>
+              L'administrateur peut créer, activer, restreindre et composer ses propres widgets
+              à partir de définitions ou de modèles ; chaque instance hérite d'un schéma de configuration.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ IDENTITÉ ============ -->
+      <section class="section" id="identite" aria-labelledby="s-identite">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Identité &amp; accès</p>
+              <h2 id="s-identite">Trois modes d'authentification, un annuaire synchronisé</h2>
+            </div>
+            <p class="eyebrow">SQL · CAS · OIDC</p>
+          </div>
+          <p class="lead">
+            Ninegate s'adapte au système d'information existant : compte local, SSO CAS ou
+            OpenID Connect, avec synchronisation d'identité vers ou depuis un annuaire OpenLDAP.
+          </p>
+
+          <div class="arch">
+            <div class="arch-item">
+              <p class="eyebrow">Authentification</p>
+              <strong>SQL · CAS · OIDC</strong>
+              <p class="muted">Login local, SSO CAS ou OpenID Connect, choisis par configuration.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Annuaire</p>
+              <strong>OpenLDAP</strong>
+              <p class="muted">Synchronisation bidirectionnelle des utilisateurs et des groupes.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Groupes</p>
+              <strong>Groupes &amp; rôles</strong>
+              <p class="muted">Droits d'accès portés par les groupes et les rôles, vérifiés par voter.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Mots de passe</p>
+              <strong>Réinitialisation</strong>
+              <p class="muted">Mot de passe oublié avec jeton sécurisé envoyé par courriel.</p>
+            </div>
+          </div>
+
+          <div class="alert alert-info" role="status">
+            <span class="alert-icon" aria-hidden="true">i</span>
+            <span>
+              <strong>Handoff d'identité</strong>
+              Les widgets « Intégration » et « Données » ouvrent les applications externes en
+              transmettant l'identité de l'utilisateur courant par jeton JWT signé (RS256, courte durée,
+              anti-rejeu). L'application consommatrice ne détient que la clé publique.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TECHNIQUE ============ -->
+      <section class="section section--surface" id="technique" aria-labelledby="s-technique">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Sous le capot</p>
+              <h2 id="s-technique">Une pile sobre, déployable en conteneurs</h2>
+            </div>
+            <p class="eyebrow">Logiciel libre · AGPL v3</p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <p class="eyebrow">Application</p>
+              <h3>Symfony &amp; PostgreSQL</h3>
+              <ul class="list">
+                <li>Symfony 7.4, Doctrine, attributs PHP</li>
+                <li>PostgreSQL 17</li>
+                <li>Bootstrap 5, EasyMDE, FullCalendar v6</li>
+              </ul>
+            </article>
+            <article class="card">
+              <p class="eyebrow">Exploitation</p>
+              <h3>Admin &amp; automatisation</h3>
+              <ul class="list">
+                <li>Thèmes d'interface (14 prédéfinis) et variables CSS</li>
+                <li>Planificateur de tâches intégré (crons)</li>
+                <li>Configuration générale en interface d'administration</li>
+                <li>Icônes personnalisées</li>
+              </ul>
+            </article>
+            <article class="card">
+              <p class="eyebrow">Déploiement</p>
+              <h3>Docker prêt à l'emploi</h3>
+              <ul class="list">
+                <li>Composition Docker : application, PostgreSQL, OpenLDAP</li>
+                <li>Stockage local ou compatible S3</li>
+                <li>Envoi de courriels configurable (SMTP)</li>
+                <li>Initialisation par fixture en une commande</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <p class="eyebrow">Mise en route</p>
+              <h3>Démarrage express</h3>
+              <p>Prérequis : Docker et Docker Compose.</p>
+              <p><code class="code-inline">docker compose up -d</code></p>
+              <p><code class="code-inline">docker exec ninegate php bin/console app:init</code></p>
+              <p>Portail disponible par défaut sur le port 8019 ; base sur 5432 ; MailHog sur 8025.</p>
+            </div>
+
+            <div class="card">
+              <p class="eyebrow">Licence</p>
+              <h3>Logiciel libre, AGPL v3</h3>
+              <p>Ninegate est distribué sous licence GNU Affero General Public License v3.0 : vous pouvez
+                l'étudier, le modifier et le déployer librement, y compris comme service en ligne.</p>
+              <p><a href="https://github.com/afornerot/ninegate" target="_blank" rel="noopener">github.com/afornerot/ninegate</a> · outil libre de <a href="https://cadoles.com" target="_blank" rel="noopener">Cadoles</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ À PROPOS DE CADOLES ============ -->
+      <section class="section" id="cadoles" aria-labelledby="s-cadoles">
+        <div class="inner">
+          <div class="section-head">
+            <a class="brand" href="https://cadoles.com" target="_blank" rel="noopener">
+              <img class="brand-logo" src="img/cadoles.png" alt="Cadoles" />
+              <span class="brand-text">
+                <span class="brand-name">Cadoles</span>
+                <span class="brand-tagline">{{ la liberté est un choix }}</span>
+              </span>
+            </a>
+            <p class="eyebrow">Coopérative de services informatiques libres · Dijon</p>
+          </div>
+          <h2 id="s-cadoles">Développé et maintenu par Cadoles</h2>
+          <p class="lead">
+            Cadoles accompagne administrations, établissements scolaires et entreprises sur des
+            technologies ouvertes : développement sur mesure, infrastructure, support, formation.
+            Ninegate est l'un de ses outils libres, développé et maintenu en interne.
+          </p>
+
+          <div class="arch">
+            <div class="arch-item">
+              <p class="eyebrow">Statut</p>
+              <strong>SCOP autofinancée</strong>
+              <p class="muted">Chaque salarié est associé, une personne = une voix.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Équipe</p>
+              <strong>15 salariés</strong>
+              <p class="muted">En Bourgogne-Franche-Comté, actifs en ligne.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Engagement</p>
+              <strong>Logiciel libre</strong>
+              <p class="muted">Pas de lock-in : vous restez propriétaire de vos données.</p>
+            </div>
+            <div class="arch-item">
+              <p class="eyebrow">Qualité</p>
+              <strong>Éco-conception &amp; RGAA</strong>
+              <p class="muted">Label NR niveau 2, applications sobres et accessibles.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <p class="eyebrow">Prestations</p>
+              <h3>De l'intégration au support</h3>
+              <ul class="list">
+                <li>Intégration d'outils libres : Ninegate, Nextcloud, WordPress, Grafana, Tekton, Schedule…</li>
+                <li>Développement d'applications métier sur mesure (Symfony, Python, Go, React)</li>
+                <li>Audit et modernisation de serveurs : EOLE, Docker, Kubernetes</li>
+                <li>Formation de vos équipes et maintenance</li>
+              </ul>
+              <p>
+                <a href="https://cadoles.com" target="_blank" rel="noopener">Découvrir Cadoles — cadoles.com</a>
+              </p>
+            </div>
+
+            <div class="card">
+              <p class="eyebrow">Contact</p>
+              <h3>Parlons de votre projet</h3>
+              <p>Décrivez votre besoin : nous vous répondons sous un jour ouvré avec une première
+                analyse écrite.</p>
+              <div class="cta-actions" style="justify-content: flex-start;">
+                <a class="btn btn-accent" href="https://cadoles.com" target="_blank" rel="noopener">Décrire votre besoin</a>
+                <a class="btn btn-secondary" href="https://cadoles.com" target="_blank" rel="noopener">Voir les prestations</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CLÔTURE ============ -->
+      <section class="section section--inverse" aria-labelledby="s-cta">
+        <div class="inner">
+          <div class="cta">
+            <div>
+              <p class="eyebrow">Ninegate</p>
+              <h2 id="s-cta">Un seul portail, tous vos outils</h2>
+              <p>
+                Ninegate réunit pages personnalisables, contenus partagés, identité unique et
+                applications métier dans une interface cohérente, accessible au clavier et
+                lisible sur tous les écrans.
+              </p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-accent" href="#widgets">Voir les widgets</a>
+              <a class="btn btn-outline" href="https://github.com/afornerot/ninegate" target="_blank" rel="noopener">Code source sur GitHub</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>© Ninegate — portail d'accueil personnalisable · Licence AGPL v3 · outil libre de <a href="https://cadoles.com" target="_blank" rel="noopener">Cadoles</a></span>
+        <nav aria-label="Liens de pied de page">
+          <a href="https://cadoles.com" target="_blank" rel="noopener">cadoles.com</a>
+          <a href="https://github.com/afornerot/ninegate" target="_blank" rel="noopener">github.com/afornerot/ninegate</a>
+          <a href="#main">Haut de page</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,239 @@
+/* design-systems/cadoles/tokens.css
+ * Jetons visuels de la charte graphique Cadoles (charte V03, 2024).
+ * Thème sombre unique (la charte est posée sur le marine #0F2F3F).
+ * Aucune valeur brute dans les composants : uniquement des var(--…).
+ *
+ * Les ratios de contraste indiqués sont calculés selon WCAG 2.2 (AA).
+ */
+
+:root {
+  /* ------------------------------------------------------------------
+   * 1. Palette de la charte (valeurs exactes du document, à ne pas modifier)
+   * ------------------------------------------------------------------ */
+  --color-brand-navy: #0F2F3F;   /* Couleur 1 — fond */
+  --color-brand-ink: #142E3D;    /* Logotype sombre */
+  --color-brand-cyan: #6FC7E2;   /* Couleur 2 — forme 1 */
+  --color-brand-azure: #329ACA;  /* Couleur 3 — forme 2 */
+  --color-brand-orange: #FF974A; /* Couleur 4 — forme 3 */
+  --color-brand-grey: #2C2E35;   /* Texte noir de la charte */
+
+  /* Accents des formes géométriques de la charte */
+  --color-brand-blue: #00B9F2;
+  --color-brand-indigo: #214DA9;
+  --color-brand-aqua: #61D2E5;
+  --color-brand-green: #65C148;
+  --color-brand-pink: #FB3199;
+  --color-brand-red: #FF2F17;
+  --color-brand-yellow: #FFEB3D;
+  --color-brand-sky: #36A3D0;
+  --color-brand-peach: #FFBB88;
+
+  /* ------------------------------------------------------------------
+   * 2. Rôles — thème clair
+   * ------------------------------------------------------------------ */
+  --color-bg: #F2F7F9;             /* fond de page (givre dérivé du cyan) */
+  --color-surface: #FFFFFF;        /* cartes, panneaux, champs */
+  --color-surface-raised: #FFFFFF; /* surface au-dessus d'une carte */
+  --color-surface-sunken: #E7F0F4; /* barres, en-têtes de tableau, zones en retrait */
+  --color-surface-inverse: #0F2F3F;/* en-tête, pied de page, bandeau de marque */
+  --color-surface-inverse-hover: #1B4759; /* état survolé sur surface inverse */
+
+  --color-text: #0F2F3F;           /* texte principal — 12.98:1 sur bg */
+  --color-text-secondary: #2B4E60; /* texte secondaire — 8.24:1 sur bg */
+  --color-text-muted: #566770;     /* texte discret — 5.45:1 sur bg, 5.88:1 sur surface */
+  --color-text-inverse: #F2F7F9;   /* texte sur fond marine — 12.98:1 */
+  --color-text-inverse-muted: #A9BEC9; /* 7.27:1 sur marine */
+
+  --color-border: #CBD6DC;         /* filets décoratifs, séparateurs */
+  --color-border-strong: #738690;  /* bord des contrôles — 3.79:1 sur blanc, 3.51:1 sur bg */
+
+  --color-primary: #1F6E92;        /* bleu d'action (dérivé de #329ACA assombri) */
+  --color-primary-hover: #1B6488;
+  --color-primary-active: #154E6A;
+  --color-on-primary: #FFFFFF;     /* 5.67:1 sur primary */
+  --color-primary-soft: #E6F3F9;
+
+  --color-accent: #FF974A;         /* orange de la charte, en aplat */
+  --color-accent-hover: #FFAB6B;
+  --color-accent-active: #E8842F;
+  --color-on-accent: #0F2F3F;      /* 6.52:1 sur accent */
+  --color-accent-text: #995B2C;    /* orange lisible en texte — 5.40:1 sur blanc */
+  --color-accent-soft: #FFF3EA;
+
+  --color-secondary: #6FC7E2;      /* cyan de la charte, en aplat */
+  --color-on-secondary: #0F2F3F;   /* 7.30:1 sur cyan */
+  --color-secondary-soft: #E6F3F9;
+
+  --color-success: #427D2F;        /* vert de la charte assombri — 4.99:1 sur blanc */
+  --color-success-fill: #65C148;   /* aplat de la charte, texte marine obligatoire */
+  --color-on-success: #FFFFFF;
+  --color-success-soft: #EDF8E9;
+
+  --color-warning: #7A6200;        /* jaune de la charte lisible en texte — 5.87:1 sur blanc */
+  --color-warning-fill: #FFEB3D;   /* aplat de la charte, texte marine obligatoire */
+  --color-on-warning: #0F2F3F;
+  --color-warning-soft: #FFFDE8;
+
+  --color-danger: #D12713;         /* rouge de la charte assombri — 5.24:1 sur blanc */
+  --color-danger-hover: #B2200F;
+  --color-on-danger: #FFFFFF;
+  --color-danger-soft: #FFEEEC;
+
+  --color-info: #214DA9;           /* bleu indigo de la charte — 7.78:1 sur blanc */
+  --color-info-soft: #EDF1F8;
+
+  --color-focus: #1F6E92;          /* anneau de focus — 5.67:1 sur blanc */
+  --color-focus-inverse: #6FC7E2;  /* anneau de focus sur surface inverse — 7.30:1 sur marine */
+  --color-disabled-bg: #E7F0F4;
+  --color-disabled-text: #7E9099;  /* états désactivés : contraste réduit assumé */
+  --color-overlay: rgba(15, 47, 63, 0.55);
+
+  /* ------------------------------------------------------------------
+   * 3. Typographie de la charte
+   * Titres : Space Mono · Sous-titres et code : Hack · Paragraphes : Open Sans
+   * Les polices doivent être installées localement (charte : licences OFL).
+   * ------------------------------------------------------------------ */
+  --font-display: "Space Mono", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-mono: "Hack", "Cascadia Mono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-body: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Échelle multiplicative (≈1.25) */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+  --text-display: 56px;
+
+  --weight-light: 300;    /* Open Sans Light */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  --leading-tight: 1.15;  /* titres Space Mono, capitales */
+  --leading-snug: 1.35;   /* sous-titres et titres secondaires */
+  --leading-body: 1.6;    /* paragraphes Open Sans */
+  --leading-small: 1.5;
+
+  --tracking-caps: 0.08em;   /* capitales : Space Mono, Hack, libellés */
+  --tracking-label: 0.02em;  /* libellés d'interface */
+  --tracking-body: 0;
+
+  /* ------------------------------------------------------------------
+   * 4. Espacement — grille de 4 px
+   * ------------------------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ------------------------------------------------------------------
+   * 5. Gabarit applicatif
+   * ------------------------------------------------------------------ */
+  --container-max: 1240px;
+  --header-height: 64px;
+  --sidebar-width: 248px;
+  --control-height: 44px;      /* cible tactile confortable */
+  --control-height-sm: 36px;
+  --gutter: 24px;
+  --content-gap: 24px;
+
+  /* ------------------------------------------------------------------
+   * 6. Rayons, ombres, focus, mouvement
+   * ------------------------------------------------------------------ */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  --shadow-none: none;
+  --shadow-card: 0 1px 2px rgba(15, 47, 63, 0.06), 0 8px 24px rgba(15, 47, 63, 0.08);
+  --shadow-raised: 0 2px 4px rgba(15, 47, 63, 0.08), 0 16px 40px rgba(15, 47, 63, 0.14);
+  --shadow-sticky: 0 1px 0 var(--color-border);
+
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+  --focus-ring-inverse: 0 0 0 2px var(--color-surface-inverse), 0 0 0 4px var(--color-focus-inverse);
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Thème sombre unique : les rôles de [data-theme="dark"] sont appliqués par défaut. */
+
+  color-scheme: dark;
+
+  --color-bg: #0F2F3F;
+  --color-surface: #143B4D;
+  --color-surface-raised: #1B4759;
+  --color-surface-sunken: #0B2431;
+  --color-surface-inverse: #0B2431;        /* en-tête et pied de page, plus sombres que la page */
+  --color-surface-inverse-hover: #143B4D;
+
+  --color-text: #F2F7F9;           /* 12.98:1 sur bg */
+  --color-text-secondary: #DCEAF0; /* 11.39:1 sur bg */
+  --color-text-muted: #9FB5C0;     /* 6.57:1 sur bg, 5.59:1 sur surface, 4.71:1 sur raised */
+  --color-text-inverse: #F2F7F9;        /* 14.84:1 sur surface inverse */
+  --color-text-inverse-muted: #A9BEC9;  /* 8.31:1 sur surface inverse */
+
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-border-strong: #5996B0;  /* 4.28:1 sur bg, 3.64:1 sur surface, 3.07:1 sur raised */
+
+  --color-primary: #6FC7E2;        /* cyan de la charte en aplat */
+  --color-primary-hover: #8FD4E9;
+  --color-primary-active: #A9DEEF;
+  --color-on-primary: #0F2F3F;     /* 7.30:1 sur primary */
+  --color-primary-soft: #17475A;
+
+  --color-accent: #FF974A;
+  --color-accent-hover: #FFB07A;
+  --color-accent-active: #FFD0A8;
+  --color-on-accent: #0F2F3F;      /* 6.52:1 sur accent */
+  --color-accent-text: #FFBB88;    /* 8.48:1 sur bg, 7.21:1 sur surface */
+  --color-accent-soft: #2B4351;
+
+  --color-secondary: #6FC7E2;
+  --color-on-secondary: #0F2F3F;
+  --color-secondary-soft: #17475A;
+
+  --color-success: #7ACC60;        /* 7.10:1 sur bg, 5.08:1 sur raised */
+  --color-success-fill: #65C148;
+  --color-on-success: #0F2F3F;
+  --color-success-soft: #1B4436;
+
+  --color-warning: #FFEB3D;        /* 11.48:1 sur bg */
+  --color-warning-fill: #FFEB3D;
+  --color-on-warning: #0F2F3F;
+  --color-warning-soft: #3A3E22;
+
+  --color-danger: #FF8D7F;         /* 6.25:1 sur bg, 5.32:1 sur surface, 4.48:1 sur raised */
+  --color-danger-hover: #FFA197;
+  --color-on-danger: #0F2F3F;      /* 6.25:1 sur danger */
+  --color-danger-soft: #472B2A;
+
+  --color-info: #61D2E5;           /* 7.91:1 sur bg, 6.73:1 sur surface */
+  --color-info-soft: #173F4F;
+
+  --color-focus: #8FD4E9;          /* 7.24:1 sur surface, 9.74:1 sur surface inverse */
+  --color-focus-inverse: #8FD4E9;
+  --color-disabled-bg: #1B3B4B;
+  --color-disabled-text: #7C93A0;
+  --color-overlay: rgba(6, 22, 31, 0.7);
+
+  --shadow-card: 0 1px 2px rgba(6, 22, 31, 0.4), 0 8px 24px rgba(6, 22, 31, 0.32);
+  --shadow-raised: 0 2px 4px rgba(6, 22, 31, 0.45), 0 16px 40px rgba(6, 22, 31, 0.5);
+  --shadow-sticky: 0 1px 0 var(--color-border);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+  --focus-ring-inverse: 0 0 0 2px var(--color-surface-inverse), 0 0 0 4px var(--color-focus-inverse);
+
+}
+
