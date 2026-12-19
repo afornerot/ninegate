@@ -261,6 +261,17 @@ class ConfigFixtures extends Fixture
                 'configMasterCode' => null,
                 'configMasterValue' => null,
             ],
+            [
+                'code' => 'appThemeCss',
+                'title' => 'Feuille de style du thème (surcouche)',
+                'value' => null,
+                'defaultValue' => '',
+                'type' => Config::TYPE_STRING,
+                'configGroup' => 'ColorTheme',
+                'order' => 17,
+                'configMasterCode' => null,
+                'configMasterValue' => null,
+            ],
         ];
 
         foreach ($data as $item) {

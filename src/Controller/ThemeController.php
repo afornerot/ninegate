@@ -33,7 +33,10 @@ class ThemeController extends AbstractController
             $files = glob($themeDir.'/*.yaml');
             foreach ($files as $file) {
                 $theme = Yaml::parseFile($file);
-                $themes[basename($file, '.yaml')] = $theme;
+                $themeName = basename($file, '.yaml');
+                // Feuille de style optionnelle du thème (surcouche de app.css)
+                $theme['hasCss'] = is_file($themeDir.'/'.$themeName.'.css');
+                $themes[$themeName] = $theme;
             }
         }
 
@@ -89,6 +92,16 @@ class ThemeController extends AbstractController
                     $this->em->persist($config);
                 }
             }
+        }
+
+        // Surcouche CSS optionnelle : <theme>.css à côté du <theme>.yaml.
+        $themeCss = is_file(dirname($themeFile).'/'.$themeName.'.css')
+            ? self::THEME_PATH.'/'.$themeName.'.css'
+            : '';
+        $config = $this->configRepository->findOneByCode('appThemeCss');
+        if ($config) {
+            $config->setValue($themeCss);
+            $this->em->persist($config);
         }
 
         $this->em->flush();

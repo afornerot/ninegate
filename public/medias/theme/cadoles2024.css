@@ -1,0 +1,65 @@
+/* ==========================================================================
+ * Thème Cadoles 2024 — surcouche légère au-dessus de lib/app/app.css
+ * La charte (couleurs, polices) est déjà portée par cadoles2024.yaml et les
+ * variables Bootstrap de base.html.twig. Cette surcouche n'ajoute que la
+ * signature typographique et quelques détails de finition : elle ne réécrit
+ * ni les champs, ni les boutons, ni les tableaux.
+ * ========================================================================== */
+
+:root {
+  --cl-orange: #FF974A;
+  --cl-navy: #0F2F3F;
+  --cl-surface: #143B4D;
+  --cl-border: #1B4759;
+  --cl-radius-xs: 2px;
+  --cl-radius-sm: 4px;
+  --cl-radius-md: 6px;
+  --cl-radius-lg: 12px;
+  --cl-focus: #8FD4E9;
+
+  /* Échelle de rayons de la charte branchée sur les jetons Bootstrap :
+     contrôles en md (6 px), petits éléments en sm (4 px), cartes en lg (12 px). */
+  --bs-border-radius: var(--cl-radius-md);
+  --bs-border-radius-sm: var(--cl-radius-sm);
+  --bs-border-radius-lg: var(--cl-radius-lg);
+  --bs-border-radius-xl: var(--cl-radius-lg);
+  --bs-border-radius-xxl: var(--cl-radius-lg);
+  --bs-border-radius-pill: 50rem;
+  --bs-card-border-radius: var(--cl-radius-lg);
+}
+
+/* Signature typographique de la charte : titres Space Mono capitalisés,
+   texte Hack, interlignage un peu plus aéré. */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: 'Space Mono', ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+
+h1, .h1 { letter-spacing: 0.08em; }
+
+body, .form-control, .form-select, .btn, .nav-link, .dropdown-item, .table {
+  font-family: 'Hack', ui-monospace, Menlo, Consolas, monospace;
+}
+
+.navbar-brand {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Cartes : rayon et filet de la charte. */
+.card {
+  --bs-card-border-radius: var(--cl-radius-lg);
+  border-radius: var(--cl-radius-lg);
+  border-color: var(--cl-border);
+}
+
+/* Anneau de focus accessible (jamais supprimé). */
+:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--cl-navy), 0 0 0 4px var(--cl-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

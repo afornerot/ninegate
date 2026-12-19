@@ -1,0 +1,21 @@
+name: Cadoles 2024
+description: Thème Cadoles 2024 — marine #0F2F3F, cyan #6FC7E2, azur #329ACA, orange #FF974A, titres Space Mono, texte Hack
+primary: "#1F6E92"
+secondary: "#6FC7E2"
+success: "#427D2F"
+danger: "#D12713"
+warning: "#7A6200"
+info: "#214DA9"
+light: "#F2F7F9"
+dark: "#0F2F3F"
+body-bg: "#0F2F3F"
+body-color: "#F2F7F9"
+body-color-dark: "#F2F7F9"
+border-color: "#1B4759"
+card-bg: "#143B4D"
+btn-bg: "#1F6E92"
+btn-border-color: "#1F6E92"
+fontHeader: Space Mono
+fontBody: Hack
+app-bs-header: "#FF974A"
+textOnDark: "#F2F7F9"
