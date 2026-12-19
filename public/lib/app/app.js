@@ -433,9 +433,9 @@ $(document).ready(function () {
 		$widget.find('.itemlink-category-section').each(function () {
 			var $section = $(this);
 			if ($section.data('cat-section') == catId) {
-				$section.show();
+				$section.css('display', '');
 			} else {
-				$section.hide();
+				$section.css('display', 'none');
 			}
 		});
 	});
@@ -450,8 +450,8 @@ $(document).ready(function () {
 		$btn.addClass('active');
 
 		var $widget = $nav.parent();
-		$widget.find('.itemlink-category-section').show();
-		$widget.find('.itemlink-category-title').show();
+		$widget.find('.itemlink-category-section').css('display', '');
+		$widget.find('.itemlink-category-title').css('display', '');
 	});
 
 	// Search filter
@@ -461,18 +461,18 @@ $(document).ready(function () {
 		var $sections = $widget.find('.itemlink-category-section');
 
 		if (search) {
-			$sections.find('.itemlink-category-title').hide();
+			$sections.find('.itemlink-category-title').css('display', 'none');
 		} else {
-			$sections.find('.itemlink-category-title').show();
+			$sections.find('.itemlink-category-title').css('display', '');
 		}
 
 		$sections.find('.itemlink-item').each(function () {
 			var $item = $(this);
 			var title = ($item.data('title') || '').toString();
 			if (!search || title.indexOf(search) !== -1) {
-				$item.show();
+				$item.css('display', '');
 			} else {
-				$item.hide();
+				$item.css('display', 'none');
 			}
 		});
 	});
@@ -482,7 +482,8 @@ $(document).ready(function () {
 		'small': 'fa-th',
 		'medium': 'fa-th-large',
 		'large': 'fa-th-large',
-		'list': 'fa-list'
+		'list': 'fa-list',
+		'compact': 'fa-bars'
 	};
 	var sizeOrder = ['small', 'medium', 'large', 'list'];
 
@@ -498,9 +499,12 @@ $(document).ready(function () {
 	$(document).on('click', '.bureau-size-toggle', function (e) {
 		e.preventDefault();
 		var $btn = $(this);
+		var modesAttr = $btn.data('modes');
+		var modes = modesAttr ? modesAttr.toString().split(',') : sizeOrder;
 		var current = $btn.data('current');
-		var nextIdx = (sizeOrder.indexOf(current) + 1) % sizeOrder.length;
-		var next = sizeOrder[nextIdx];
+		var currentIdx = modes.indexOf(current);
+		var nextIdx = (currentIdx + 1) % modes.length;
+		var next = modes[nextIdx];
 
 		applySize($btn, next);
 
@@ -517,9 +521,10 @@ $(document).ready(function () {
 
 		$widget.find('.itemlink-items').each(function () {
 			var $grid = $(this);
-			$grid.removeClass('itemlink-small itemlink-medium itemlink-large itemlink-list');
+			$grid.removeClass('itemlink-small itemlink-medium itemlink-large itemlink-list itemlink-compact');
 			$grid.addClass('itemlink-' + size);
 		});
+		$widget.find('.bureau-widget').toggleClass('bureau-widget-compact', size === 'compact');
 	}
 
 	// Favorite toggle - simple page reload
@@ -541,215 +546,102 @@ $(document).ready(function () {
 	});
 });
 
-//== LINK WIDGET ==============================================================
+//== VAULT ====================================================================
 $(document).ready(function () {
-	// Add link to edit modal
-	$(document).on('click', '[id^="addLinkBtn-"]', function () {
-		var btnId = $(this).attr('id');
-		var listId = btnId.replace('addLinkBtn-', 'link-list-');
-		var widgetId = listId.replace('link-list-', '');
-		var index = $('#' + listId + ' .link-card').length;
-
-		var cardHtml = '<div class="card mb-2 link-card">' +
-			'<div class="card-body p-2">' +
-			'<div class="row g-2 align-items-start">' +
-				// Col 1: Icon
-				'<div class="col-md-1 text-center">' +
-					'<img class="link-icon-preview" src="" style="width: 48px; height: 48px; object-fit: contain; display: none;">' +
-					'<input type="hidden" class="link-icon-id" value="">' +
-					'<div class="d-flex gap-1 justify-content-center mt-1">' +
-						'<button type="button" class="btn btn-sm btn-outline-primary link-icon-btn" title="Choisir une icône">' +
-							'<i class="fas fa-icons"></i>' +
-						'</button>' +
-						'<button type="button" class="btn btn-sm btn-outline-danger link-icon-clear" title="Retirer" style="display: none;">' +
-							'<i class="fas fa-times"></i>' +
-						'</button>' +
-					'</div>' +
-				'</div>' +
-				// Col 2: Title / URL / Summary / Colors / Flag
-				'<div class="col-md-4">' +
-					'<input type="text" class="form-control form-control-sm link-title mb-2" placeholder="Titre *" value="">' +
-					'<input type="url" class="form-control form-control-sm link-url mb-2" placeholder="URL *" value="">' +
-					'<input type="text" class="form-control form-control-sm link-summary mb-2" placeholder="Résumé" value="">' +
-					'<div class="row g-2">' +
-						'<div class="col-6">' +
-							'<label class="form-label small">Fond</label>' +
-							'<input type="text" class="form-control form-control-sm color-input link-bgcolor" value="">' +
-						'</div>' +
-						'<div class="col-6">' +
-							'<label class="form-label small">Texte</label>' +
-							'<input type="text" class="form-control form-control-sm color-input link-color" value="">' +
-						'</div>' +
-					'</div>' +
-					'<div class="form-check mt-2">' +
-						'<input type="checkbox" class="form-check-input link-new-tab" checked>' +
-						'<label class="form-check-label small">Ouvrir dans un nouvel onglet</label>' +
-					'</div>' +
-				'</div>' +
-				// Col 3: Description
-				'<div class="col-md-7">' +
-					'<textarea class="form-control form-control-sm link-description" rows="5" placeholder="Description"></textarea>' +
-				'</div>' +
-			'</div>' +
-			'<div class="d-flex justify-content-end mt-2">' +
-				'<button class="btn btn-sm btn-outline-danger link-delete" title="Supprimer">' +
-					'<i class="fas fa-trash"></i> Supprimer' +
-				'</button>' +
-			'</div>' +
-			'</div>' +
-		'</div>';
-
-		$('#' + listId).append(cardHtml);
-		$('#' + listId.replace('link-list-', 'link-no-links-')).hide();
-
-		// Init color preview on new inputs
-		$('.color-input').each(function() {
-			var $input = $(this);
-			if ($input.parent().hasClass('color-wrapper')) return;
-			var $wrapper = $('<span class="color-wrapper"></span>');
-			$input.wrap($wrapper);
-			var $preview = $('<span class="color-preview"></span>');
-			$input.before($preview);
-			var $picker = $('<input type="color">');
-			$input.before($picker);
-			$picker.on('input', function() { $input.val(this.value); $preview.css('background-color', this.value).css('background-image', 'none'); });
-			$input.on('input', function() { var v = $input.val(); if (v && /^#[0-9A-Fa-f]{6}$/.test(v)) { $preview.css('background-color', v).css('background-image', 'none'); $picker.val(v); } });
-			$preview.on('click', function() { $picker[0].click(); });
-		});
-	});
-
-	// Delete link
-	$(document).on('click', '.link-delete', function () {
-		$(this).closest('.link-card').fadeOut(200, function () {
-			$(this).remove();
-			var listId = $(this).closest('[id^="link-list-"]').attr('id');
-			if ($('#' + listId + ' .link-card').length === 0) {
-				$('#' + listId.replace('link-list-', 'link-no-links-')).show();
+	function vaultFetchPassword($btn) {
+		return fetch($btn.data('reveal-url'), {
+			method: 'POST',
+			headers: { 'X-Requested-With': 'XMLHttpRequest' },
+			credentials: 'same-origin'
+		}).then(function (response) {
+			if (!response.ok) {
+				return Promise.reject(response);
 			}
+			return response.json();
 		});
-	});
+	}
 
-	// Track which link card is being edited for icon
-	var $currentIconTarget = null;
+	function vaultRowSpan($btn) {
+		return $btn.closest('.vault-entry-row').find('.vault-password');
+	}
 
-	// Icon picker button - mark as active, store target, and open modal
-	$(document).on('click', '.link-icon-btn', function () {
-		$currentIconTarget = $(this).closest('.link-card');
-		var el = document.getElementById('iconPickerModalLink');
-		if (el) {
-			var modal = bootstrap.Modal.getOrCreateInstance(el);
-			modal.show();
-		}
-	});
-
-	// Icon picker - click on icon item
-	$(document).on('click', '.icon-picker-link-item', function () {
-		var $item = $(this);
-		var iconId = $item.data('id');
-		var route = $item.data('route');
-
-		if ($currentIconTarget) {
-			$currentIconTarget.find('.link-icon-id').val(iconId);
-			$currentIconTarget.find('.link-icon-preview').attr('src', route).show();
-			$currentIconTarget.find('.link-icon-clear').show();
-		}
-
-		// Close icon picker modal
-		var el = document.getElementById('iconPickerModalLink');
-		var modal = bootstrap.Modal.getOrCreateInstance(el);
-		modal.hide();
-	});
-
-	// Icon search filter
-	$(document).on('input', '#iconSearchInputLink', function () {
-		var search = $(this).val().toLowerCase().trim();
-		$('#iconGridLink .icon-picker-link-item').each(function () {
-			var $item = $(this);
-			var tags = ($item.data('tags') || '').toString().toLowerCase();
-			if (!search || tags.indexOf(search) !== -1) {
-				$item.show();
-			} else {
-				$item.hide();
-			}
-		});
-	});
-
-	// Icon clear button
-	// Le bouton est dans un <div class="d-flex"> imbrique : ses siblings sont
-	// les autres boutons, pas .link-icon-id ni .link-icon-preview (qui sont
-	// des oncles). On remonte donc au conteneur de carte.
-	$(document).on('click', '.link-icon-clear', function () {
+	$(document).on('click', '.vault-reveal-btn', function () {
 		var $btn = $(this);
-		var $scope = $btn.closest('.col-md-1, .link-card, .link-edit-row');
-		if (!$scope.length) {
-			$scope = $btn.parent().parent();
-		}
-		$scope.find('.link-icon-id').val('');
-		$scope.find('.link-icon-preview').attr('src', '').hide();
-		$btn.hide();
-	});
+		var $span = vaultRowSpan($btn);
+		if (!$span.length) return;
 
-	// Save links
-	$(document).on('click', '.link-save-btn', function () {
-		var $btn = $(this);
-		var saveUrl = $btn.data('save-url');
-
-		var links = [];
-		var hasError = false;
-
-		$('.link-card').each(function (index) {
-			var $card = $(this);
-			var title = $card.find('.link-title').val() || '';
-			var url = $card.find('.link-url').val() || '';
-			var iconId = $card.find('.link-icon-id').val() || '';
-
-			// Validate required fields
-			if (!title.trim()) {
-				$card.find('.link-title').addClass('is-invalid');
-				hasError = true;
-			} else {
-				$card.find('.link-title').removeClass('is-invalid');
-			}
-			if (!url.trim()) {
-				$card.find('.link-url').addClass('is-invalid');
-				hasError = true;
-			} else {
-				$card.find('.link-url').removeClass('is-invalid');
-			}
-			if (!iconId) {
-				$card.find('.link-icon-btn').addClass('btn-danger');
-				hasError = true;
-			} else {
-				$card.find('.link-icon-btn').removeClass('btn-danger');
-			}
-
-			links.push({
-				title: title,
-				url: url,
-				summary: $card.find('.link-summary').val() || '',
-				description: $card.find('.link-description').val() || '',
-				iconId: iconId || null,
-				bgcolor: $card.find('.link-bgcolor').val() || '',
-				color: $card.find('.link-color').val() || '',
-				newTab: $card.find('.link-new-tab').is(':checked')
-			});
-		});
-
-		if (hasError) {
-			showToast('Veuillez remplir titre, URL et icône pour chaque lien', 'danger');
+		if ($span.attr('data-hidden') === '0') {
+			$span.text('••••••').attr('data-hidden', '1');
+			$btn.find('i').removeClass('fa-eye-slash').addClass('fa-eye');
 			return;
 		}
 
-		$.ajax({
-			url: saveUrl,
-			type: 'POST',
-			contentType: 'application/json',
-			data: JSON.stringify({ links: links }),
-			success: function (response) {
-				if (response.success) {
-					location.reload();
-				}
+		vaultFetchPassword($btn).then(function (json) {
+			$span.text(json.password || '—').attr('data-hidden', '0');
+			$btn.find('i').removeClass('fa-eye').addClass('fa-eye-slash');
+		}).catch(function () {});
+	});
+
+	function vaultCopyText(text) {
+		if (navigator.clipboard && window.isSecureContext) {
+			return navigator.clipboard.writeText(text);
+		}
+
+		var textarea = document.createElement('textarea');
+		textarea.value = text;
+		textarea.setAttribute('readonly', '');
+		textarea.style.position = 'fixed';
+		textarea.style.top = '-1000px';
+		textarea.style.left = '-1000px';
+		document.body.appendChild(textarea);
+		textarea.focus();
+		textarea.select();
+		textarea.setSelectionRange(0, text.length);
+		var ok = false;
+		try {
+			ok = document.execCommand('copy');
+		} catch (e) {
+			ok = false;
+		}
+		document.body.removeChild(textarea);
+
+		return ok ? Promise.resolve() : Promise.reject();
+	}
+
+	$(document).on('click', '.vault-copy-login-btn', function () {
+		var $btn = $(this);
+		var login = $btn.attr('data-login');
+		if (!login) return;
+
+		vaultCopyText(login).then(function () {
+			var $icon = $btn.find('i');
+			$icon.removeClass('fa-copy').addClass('fa-check');
+			setTimeout(function () {
+				$icon.removeClass('fa-check').addClass('fa-copy');
+			}, 1500);
+		}).catch(function () {});
+	});
+
+	$(document).on('click', '.vault-copy-btn', function () {
+		var $btn = $(this);
+		var $span = vaultRowSpan($btn);
+		if (!$span.length) return;
+
+		vaultFetchPassword($btn).then(function (json) {
+			var password = json.password || '';
+			if (!password) {
+				return;
 			}
-		});
+			vaultCopyText(password).then(function () {
+				var $icon = $btn.find('i');
+				$icon.removeClass('fa-copy').addClass('fa-check');
+				setTimeout(function () {
+					$icon.removeClass('fa-check').addClass('fa-copy');
+				}, 1500);
+			}).catch(function () {
+				$span.text(password).attr('data-hidden', '0');
+			});
+		}).catch(function () {});
 	});
 });
+

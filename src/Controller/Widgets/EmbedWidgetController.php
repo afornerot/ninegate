@@ -4,6 +4,7 @@ namespace App\Controller\Widgets;
 
 use App\Entity\User;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Voter\WidgetVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
@@ -15,6 +16,7 @@ class EmbedWidgetController extends AbstractController
 {
     public function __construct(
         private HttpClientInterface $httpClient,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -32,10 +34,10 @@ class EmbedWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()?->getConfig() ?? [];
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $rawUrl = trim((string) ($content['url'] ?? $config['url']['default'] ?? ''));
-        $heightMode = $content['heightMode'] ?? $config['heightMode']['default'] ?? 'auto';
+        $rawUrl = trim((string) ($config['url'] ?? ''));
+        $heightMode = $config['heightMode'] ?? 'auto';
 
         $url = '' !== $rawUrl ? $this->resolveUrl($rawUrl) : '';
         $reachable = '' !== $url && $this->isReachable($url);

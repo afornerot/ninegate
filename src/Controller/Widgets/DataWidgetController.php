@@ -4,6 +4,7 @@ namespace App\Controller\Widgets;
 
 use App\Entity\User;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Service\WidgetTokenIssuer;
 use App\Voter\WidgetVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,6 +28,7 @@ class DataWidgetController extends AbstractController
     public function __construct(
         private HttpClientInterface $httpClient,
         private WidgetTokenIssuer $tokenIssuer,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -44,11 +46,11 @@ class DataWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()?->getConfig() ?? [];
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $url = trim((string) ($content['url'] ?? $config['url']['default'] ?? ''));
-        $audience = trim((string) ($content['audience'] ?? $config['audience']['default'] ?? ''));
-        $ttl = (int) ($content['ttl'] ?? $config['ttl']['default'] ?? 60);
+        $url = trim((string) ($config['url'] ?? ''));
+        $audience = trim((string) ($config['audience'] ?? ''));
+        $ttl = (int) ($config['ttl'] ?? 60);
         $isPartial = $request->query->getBoolean('partial');
         $month = $request->query->getString('month');
 
@@ -117,11 +119,11 @@ class DataWidgetController extends AbstractController
         }
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()?->getConfig() ?? [];
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $url = trim((string) ($content['url'] ?? $config['url']['default'] ?? ''));
-        $audience = trim((string) ($content['audience'] ?? $config['audience']['default'] ?? ''));
-        $ttl = (int) ($content['ttl'] ?? $config['ttl']['default'] ?? 60);
+        $url = trim((string) ($config['url'] ?? ''));
+        $audience = trim((string) ($config['audience'] ?? ''));
+        $ttl = (int) ($config['ttl'] ?? 60);
 
         if ('' === $url || '' === $audience || !$this->isAllowedUrl($url)) {
             return new JsonResponse(['error' => 'Widget mal configuré'], Response::HTTP_BAD_REQUEST);

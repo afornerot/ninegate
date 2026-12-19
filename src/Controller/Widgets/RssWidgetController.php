@@ -13,7 +13,7 @@ class RssWidgetController extends AbstractController
 {
     #[Route('/user/widget/rss/{pageWidgetId}', name: 'app_user_pagewidget_rss')]
     #[Route('/admin/widget/rss/{pageWidgetId}', name: 'app_admin_pagewidget_rss')]
-    public function __invoke(int $pageWidgetId, PageWidgetRepository $pageWidgetRepository, ?string $_route): Response
+    public function __invoke(int $pageWidgetId, PageWidgetRepository $pageWidgetRepository, \App\Service\WidgetConfigResolver $widgetConfigResolver, ?string $_route): Response
     {
         $isAdmin = str_starts_with($_route, 'app_admin');
 
@@ -25,12 +25,12 @@ class RssWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()->getConfig() ?? [];
+        $config = $widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $feedUrls = $content['feedUrls'] ?? $config['feedUrls']['default'] ?? '';
-        $maxItems = $content['maxItems'] ?? $config['maxItems']['default'] ?? 10;
-        $showDescription = $content['showDescription'] ?? $config['showDescription']['default'] ?? true;
-        $showNav = $content['showNav'] ?? $config['showNav']['default'] ?? true;
+        $feedUrls = $config['feedUrls'] ?? '';
+        $maxItems = $config['maxItems'] ?? 10;
+        $showDescription = $config['showDescription'] ?? true;
+        $showNav = $config['showNav'] ?? true;
 
         $feedData = $this->fetchAllFeeds($feedUrls, (int) $maxItems, $pageWidget->getId());
         $items = $feedData['items'];
@@ -100,12 +100,18 @@ class RssWidgetController extends AbstractController
 
         $allItems = [];
         $feedNames = [];
+        $pageCache = new FilesystemAdapter('rss_page', 3600, $this->getParameter('kernel.cache_dir'));
         foreach ($urls as $url) {
             $feed = $this->fetchFeed($url, $maxItems);
             $title = $feed['title'] ?: parse_url($url, PHP_URL_HOST) ?? $url;
             $feedNames[] = $title;
             foreach ($feed['items'] as &$item) {
                 $item['source'] = $title;
+                if (empty($item['image']) && empty($item['video']) && !empty($item['link'])) {
+                    $media = $this->fetchFallbackMedia($item['link'], $pageCache);
+                    $item['video'] = $media['video'];
+                    $item['image'] = $media['image'];
+                }
             }
             unset($item);
             $allItems = array_merge($allItems, $feed['items']);
@@ -159,6 +165,7 @@ class RssWidgetController extends AbstractController
                         'description' => $item->getElementsByTagName('description')->item(0)?->textContent ?? '',
                         'pubDate' => $item->getElementsByTagName('pubDate')->item(0)?->textContent ?? '',
                         'image' => $this->extractImage($item),
+                        'video' => $this->extractVideo($item),
                     ];
                 }
                 return $result;
@@ -184,6 +191,7 @@ class RssWidgetController extends AbstractController
                         'description' => $entry->getElementsByTagName('summary')->item(0)?->textContent ?? $entry->getElementsByTagName('content')->item(0)?->textContent ?? '',
                         'pubDate' => $entry->getElementsByTagName('updated')->item(0)?->textContent ?? $entry->getElementsByTagName('published')->item(0)?->textContent ?? '',
                         'image' => $this->extractImage($entry),
+                        'video' => $this->extractVideo($entry),
                     ];
                 }
                 return $result;
@@ -265,5 +273,133 @@ class RssWidgetController extends AbstractController
         }
 
         return null;
+    }
+
+    private function fetchFallbackMedia(string $url, FilesystemAdapter $cache): array
+    {
+        $cacheKey = 'article_media_' . md5($url);
+        $cached = $cache->getItem($cacheKey);
+        if ($cached->isHit()) {
+            $data = $cached->get();
+            if (is_array($data)) {
+                return $data;
+            }
+        }
+
+        $result = ['image' => null, 'video' => null];
+        try {
+            $context = stream_context_create([
+                'http' => [
+                    'timeout' => 5,
+                    'follow_location' => 1,
+                    'max_redirects' => 3,
+                    'header' => "Accept: text/html,application/xhtml+xml\r\nUser-Agent: Mozilla/5.0 (compatible; ninegate-rss/1.0)\r\n",
+                ],
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                ],
+            ]);
+
+            $html = @file_get_contents($url, false, $context);
+            if ($html !== false) {
+                $videoCandidates = [];
+
+                if (preg_match_all('/<video[^>]*\bsrc=["\']([^"\']+)["\']/i', $html, $m)) {
+                    foreach ($m[1] as $src) {
+                        $videoCandidates[] = html_entity_decode($src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    }
+                }
+
+                if (preg_match_all('/<video[^>]*>(.*?)<\/video>/is', $html, $blocks)) {
+                    foreach ($blocks[1] as $block) {
+                        if (preg_match_all('/<source[^>]*\bsrc=["\']([^"\']+)["\']/i', $block, $m)) {
+                            foreach ($m[1] as $src) {
+                                $videoCandidates[] = html_entity_decode($src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                            }
+                        }
+                    }
+                }
+
+                if (preg_match_all('/<meta[^>]+(?:property|name)=["\']og:video(?::url|:secure_url)?["\'][^>]*content=["\']([^"\']+)["\']/i', $html, $m)) {
+                    foreach ($m[1] as $src) {
+                        $videoCandidates[] = html_entity_decode($src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    }
+                }
+                if (preg_match_all('/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']og:video(?::url|:secure_url)?["\']/i', $html, $m)) {
+                    foreach ($m[1] as $src) {
+                        $videoCandidates[] = html_entity_decode($src, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    }
+                }
+
+                $videoCandidates = array_values(array_unique(array_filter($videoCandidates)));
+                if ([] !== $videoCandidates) {
+                    $preferred = $videoCandidates[0];
+                    foreach ($videoCandidates as $candidate) {
+                        $lower = strtolower($candidate);
+                        if (str_contains($lower, '.mp4') && !str_contains($lower, '.av1.mp4')) {
+                            $preferred = $candidate;
+                            break;
+                        }
+                    }
+                    $result['video'] = $preferred;
+                } else {
+                    $patterns = [
+                        '/<meta[^>]+(?:property|name)=["\']og:image(?::url)?["\'][^>]*content=["\']([^"\']+)["\']/i',
+                        '/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']og:image(?::url)?["\']/i',
+                        '/<meta[^>]+(?:property|name)=["\']twitter:image(?::src)?["\'][^>]*content=["\']([^"\']+)["\']/i',
+                        '/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']twitter:image(?::src)?["\']/i',
+                    ];
+                    foreach ($patterns as $pattern) {
+                        if (preg_match($pattern, $html, $m)) {
+                            $result['image'] = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Ignore article fetch errors
+        }
+
+        $cached->set($result);
+        $cache->save($cached);
+
+        return $result;
+    }
+
+    private function extractVideo(\DOMElement $node): ?string
+    {
+        $candidates = [];
+
+        foreach ($node->getElementsByTagName('enclosure') as $enclosure) {
+            $url = $enclosure->getAttribute('url');
+            $type = strtolower($enclosure->getAttribute('type'));
+            if ($url && str_starts_with($type, 'video/')) {
+                $candidates[] = $url;
+            }
+        }
+
+        foreach ($node->getElementsByTagName('media:content') as $media) {
+            $url = $media->getAttribute('url');
+            $type = strtolower($media->getAttribute('type'));
+            if ($url && (str_starts_with($type, 'video/') || '' === $type)) {
+                $candidates[] = $url;
+            }
+        }
+
+        if ([] === $candidates) {
+            return null;
+        }
+
+        $preferred = $candidates[0];
+        foreach ($candidates as $candidate) {
+            if (str_contains(strtolower($candidate), '.mp4')) {
+                $preferred = $candidate;
+                break;
+            }
+        }
+
+        return $preferred;
     }
 }

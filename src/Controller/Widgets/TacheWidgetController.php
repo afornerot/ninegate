@@ -10,6 +10,7 @@ use App\Repository\GroupRepository;
 use App\Repository\PageWidgetRepository;
 use App\Repository\TacheRepository;
 use App\Repository\UserRepository;
+use App\Service\WidgetConfigResolver;
 use App\Service\WidgetConfigService;
 use App\Voter\WidgetVoter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,6 +27,7 @@ class TacheWidgetController extends AbstractController
         private GroupRepository $groupRepository,
         private UserRepository $userRepository,
         private WidgetConfigService $widgetConfigService,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -86,9 +88,8 @@ class TacheWidgetController extends AbstractController
 
     private function getWidgetMode(PageWidget $pageWidget): string
     {
-        $configFields = $pageWidget->getWidget()->getConfig() ?? [];
         $instanceConfig = $pageWidget->getContent() ?? [];
-        $config = array_merge($this->widgetConfigService->getDefaults($configFields), $instanceConfig);
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $instanceConfig);
 
         return $config['mode'] ?? 'user';
     }

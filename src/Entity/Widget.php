@@ -54,6 +54,25 @@ class Widget
     #[ORM\Column(options: ['default' => false])]
     private bool $hideIfEmpty = false;
 
+    #[ORM\Column(length: 100, unique: true, nullable: true)]
+    private ?string $code = null;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $enabled = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $selectable = true;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $isTemplate = false;
+
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?self $template = null;
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $settings = null;
+
     public function __toString(): string
     {
         return $this->title ?? '';
@@ -218,5 +237,91 @@ class Widget
         $this->hideIfEmpty = $hideIfEmpty;
 
         return $this;
+    }
+
+    public function getCode(): ?string
+    {
+        return $this->code;
+    }
+
+    public function setCode(?string $code): static
+    {
+        $this->code = $code;
+
+        return $this;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function setEnabled(bool $enabled): static
+    {
+        $this->enabled = $enabled;
+
+        return $this;
+    }
+
+    public function isSelectable(): bool
+    {
+        return $this->selectable;
+    }
+
+    public function setSelectable(bool $selectable): static
+    {
+        $this->selectable = $selectable;
+
+        return $this;
+    }
+
+    public function isTemplate(): bool
+    {
+        return $this->isTemplate;
+    }
+
+    public function setIsTemplate(bool $isTemplate): static
+    {
+        $this->isTemplate = $isTemplate;
+
+        return $this;
+    }
+
+    public function getTemplate(): ?self
+    {
+        return $this->template;
+    }
+
+    public function setTemplate(?self $template): static
+    {
+        $this->template = $template;
+
+        return $this;
+    }
+
+    public function getSettings(): ?array
+    {
+        return $this->settings;
+    }
+
+    public function setSettings(?array $settings): static
+    {
+        $this->settings = $settings;
+
+        return $this;
+    }
+
+    /**
+     * Widget de définition (template) réel : le template parent si enfant,
+     * sinon le widget lui-même.
+     */
+    public function getDefinition(): self
+    {
+        return $this->template ?? $this;
+    }
+
+    public function isEffectivelyEnabled(): bool
+    {
+        return $this->enabled && (!$this->template || $this->template->isEnabled());
     }
 }

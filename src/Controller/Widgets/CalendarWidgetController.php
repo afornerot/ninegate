@@ -5,6 +5,7 @@ namespace App\Controller\Widgets;
 use App\Repository\CalendarEventRepository;
 use App\Repository\CalendarRepository;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Service\WidgetConfigService;
 use App\Voter\WidgetVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,6 +18,7 @@ class CalendarWidgetController extends AbstractController
         private CalendarRepository $calendarRepository,
         private CalendarEventRepository $calendarEventRepository,
         private WidgetConfigService $widgetConfigService,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -33,13 +35,11 @@ class CalendarWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
         $user = $this->getUser();
 
-        $configFields = $pageWidget->getWidget()->getConfig() ?? [];
         $instanceConfig = $pageWidget->getContent() ?? [];
-        $widgetDefaults = $this->widgetConfigService->getDefaults($configFields);
-        $config = array_merge($widgetDefaults, $instanceConfig);
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $instanceConfig);
 
         $mode = $config['mode'] ?? 'user';
-        $nbEvents = $config['nbEvents'] ?? $configFields['nbEvents']['default'] ?? 10;
+        $nbEvents = $config['nbEvents'] ?? 10;
 
         if ($mode === 'linked') {
             $page = $pageWidget->getPage();

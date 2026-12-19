@@ -8,6 +8,7 @@ use App\Repository\CalendarEventRepository;
 use App\Repository\CalendarRepository;
 use App\Repository\GroupRepository;
 use App\Repository\PageRepository;
+use App\Repository\VaultRepository;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 class SlugService
@@ -20,6 +21,7 @@ class SlugService
         private CalendarRepository $calendarRepository,
         private CalendarEventRepository $calendarEventRepository,
         private GroupRepository $groupRepository,
+        private VaultRepository $vaultRepository,
     ) {
     }
 
@@ -46,6 +48,7 @@ class SlugService
             'Calendar' => $this->calendarRepository->findOneBy(['slug' => $slug]),
             'CalendarEvent' => $this->calendarEventRepository->findOneBy(['slug' => $slug]),
             'Group' => $this->groupRepository->findOneBy(['slug' => $slug]),
+            'Vault' => $this->vaultRepository->findOneBy(['slug' => $slug]),
             default => null,
         };
 

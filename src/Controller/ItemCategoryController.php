@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\ItemCategory;
 use App\Form\ItemCategoryType;
+use App\Repository\GroupRepository;
 use App\Repository\ItemCategoryRepository;
 use App\Service\ItemOrderService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +19,7 @@ class ItemCategoryController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private ItemCategoryRepository $itemCategoryRepository,
+        private GroupRepository $groupRepository,
     ) {
     }
 
@@ -31,6 +33,13 @@ class ItemCategoryController extends AbstractController
             'usesidebar' => true,
             'title' => 'Items',
             'categories' => $categories,
+            'groups' => $this->groupRepository->findBy([], ['name' => 'ASC']),
+            'roles' => [
+                'Admin' => 'ROLE_ADMIN',
+                'Master' => 'ROLE_MASTER',
+                'User' => 'ROLE_USER',
+                'Visitor' => 'ROLE_VISITOR',
+            ],
         ]);
     }
 

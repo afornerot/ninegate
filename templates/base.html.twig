@@ -90,8 +90,8 @@
             }
         </style>
 
-        <link rel="stylesheet" href="{{ asset('lib/app/app.css') }}?v=20260725">
-        <script src="{{ asset('lib/app/app.js') }}?v=20260725"></script>
+        <link rel="stylesheet" href="{{ asset('lib/app/app.css') }}?v=20261215f">
+        <script src="{{ asset('lib/app/app.js') }}?v=20261218a"></script>
 
         {% block javascripts %}{% endblock %}
     </head>
@@ -242,6 +242,10 @@
                             <i class="fas fa-file fa-fw"></i>
                             <span>Pages</span>
                         </a>
+                        <a href="{{ path('app_admin_widget_list') }}" title="Widgets">
+                            <i class="fas fa-cubes fa-fw"></i>
+                            <span>Widgets</span>
+                        </a>
                         <a href="{{ path('app_admin_itemcategory_list') }}" title="Items">
                             <i class="fas fa-th-list fa-fw"></i>
                             <span>Items</span>
@@ -261,6 +265,10 @@
                         <a href="{{ path('app_admin_charte_list') }}" title="Chartes">
                             <i class="fas fa-file-contract fa-fw"></i>
                             <span>Chartes</span>
+                        </a>
+                        <a href="{{ path('app_admin_vault_list') }}" title="Coffres-forts">
+                            <i class="fas fa-key fa-fw"></i>
+                            <span>Coffres-forts</span>
                         </a>
                     </div>
                 {% elseif currentRoute|slice(0,8) == 'app_user' %}
@@ -301,6 +309,10 @@
                         <a href="{{ path('app_user_charte_list') }}" title="Mes Chartes">
                             <i class="fas fa-file-contract fa-fw"></i>
                             <span>Mes Chartes</span>
+                        </a>
+                        <a href="{{ path('app_user_vault_list') }}" title="Mes Coffres-forts">
+                            <i class="fas fa-key fa-fw"></i>
+                            <span>Mes Coffres-forts</span>
                         </a>
                     </div>
                 {% endif %}

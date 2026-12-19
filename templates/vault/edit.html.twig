@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+{{ form_start(form) }}
+<div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-success">Valider</button>
+    <a href="{{ path(routecancel, {slug: vault.slug|default('')}) }}" class="btn btn-secondary">Annuler</a>
+    {% if vault.id is defined and vault.id %}
+        <a href="{{ path(isAdmin ? 'app_admin_vault_delete' : 'app_user_vault_delete', {id: vault.id}) }}" class="btn btn-danger ms-auto" onclick="return confirm('Supprimer ce coffre-fort et toutes ses entrées ?')">
+            <i class="fas fa-trash"></i> Supprimer
+        </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Coffre-fort</h5>
+            </div>
+            <div class="card-body">
+                {{ form_row(form.title) }}
+                {{ form_row(form.vaultOrder) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Permissions</h5>
+            </div>
+            <div class="card-body">
+                {% if form.vaultType is defined %}
+                    {{ form_row(form.vaultType) }}
+                    {% if isAdmin %}
+                        <div id="vault-all-users-wrapper" style="display: none; margin-bottom: 10px;">
+                            {{ form_row(form.allUsers) }}
+                        </div>
+                        <div id="vault-user-wrapper" style="display: none;">
+                            {{ form_row(form.user) }}
+                        </div>
+                        <div id="vault-groups-roles-wrapper" style="display: none;">
+                            {{ form_row(form.groups) }}
+                            {{ form_row(form.roles) }}
+                        </div>
+                    {% else %}
+                        <div id="vault-groups-wrapper" style="display: none;">
+                            {{ form_row(form.groups) }}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info mb-3">
+                        {% if vault.user %}Type: Coffre personnel{% elseif vault.groups|length > 0 or vault.roles|length > 0 %}Type: Coffre de groupe/role{% endif %}
+                    </div>
+                    {% if isAdmin %}
+                        <div id="vault-all-users-wrapper" style="{% if vault.user %}display: none;{% endif %} margin-bottom: 10px;">
+                            {{ form_row(form.allUsers) }}
+                        </div>
+                    {% endif %}
+                    <div id="vault-groups-roles-wrapper" style="{% if vault.user %}display: none;{% endif %}">
+                        {{ form_row(form.groups) }}
+                        {% if isAdmin %}
+                            {{ form_row(form.roles) }}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ form_end(form) }}
+{% endblock %}
+
+{% block localscript %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var radioInputs = document.querySelectorAll('input[type="radio"][name*="vaultType"]');
+    if (radioInputs.length === 0) return;
+
+    var userWrapper = document.getElementById('vault-user-wrapper');
+    var groupsRolesWrapper = document.getElementById('vault-groups-roles-wrapper');
+    var groupsWrapper = document.getElementById('vault-groups-wrapper');
+    var allUsersWrapper = document.getElementById('vault-all-users-wrapper');
+
+    function setEnabled(wrapper, enabled) {
+        if (!wrapper) return;
+        wrapper.querySelectorAll('input,select,textarea').forEach(function (el) {
+            el.disabled = !enabled;
+        });
+    }
+
+    function updateVisibility() {
+        var selected = null;
+        radioInputs.forEach(function(input) { if (input.checked) selected = input.value; });
+
+        if (userWrapper && groupsRolesWrapper) {
+            if (selected === 'personal') {
+                userWrapper.style.display = 'block';
+                groupsRolesWrapper.style.display = 'none';
+                if (allUsersWrapper) allUsersWrapper.style.display = 'none';
+                setEnabled(userWrapper, true);
+                setEnabled(groupsRolesWrapper, false);
+                setEnabled(allUsersWrapper, false);
+            } else {
+                userWrapper.style.display = 'none';
+                groupsRolesWrapper.style.display = 'block';
+                if (allUsersWrapper) allUsersWrapper.style.display = 'block';
+                setEnabled(userWrapper, false);
+                setEnabled(groupsRolesWrapper, true);
+                setEnabled(allUsersWrapper, true);
+            }
+        } else if (groupsWrapper) {
+            var show = (selected === 'group' || selected === 'group_role');
+            groupsWrapper.style.display = show ? 'block' : 'none';
+            setEnabled(groupsWrapper, show);
+        }
+    }
+
+    radioInputs.forEach(function(input) { input.addEventListener('change', updateVisibility); });
+
+    if (!document.querySelector('input[type="radio"][name*="vaultType"]:checked')) {
+        var vaultUser = {{ vault.user ? vault.user.id : 'null' }};
+        var vaultGroups = {{ vault.groups|length }};
+        var vaultRoles = {{ vault.roles|length|default(0) }};
+        if (vaultUser) {
+            radioInputs.forEach(function(input) { if (input.value === 'personal') input.checked = true; });
+        } else if (vaultGroups > 0 || vaultRoles > 0) {
+            radioInputs.forEach(function(input) { if (input.value === 'group' || input.value === 'group_role') input.checked = true; });
+        }
+    }
+
+    updateVisibility();
+});
+</script>
+{% endblock %}

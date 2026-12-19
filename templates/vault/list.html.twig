@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+<div class="d-flex gap-2 mb-3">
+    <a href="{{ path(isAdmin ? 'app_admin_vault_submit' : 'app_user_vault_submit') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Coffre-fort
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-3">
+        <div class="table-responsive">
+        <table class="table table-striped table-bordered mb-0" id="table">
+            <thead>
+                <tr>
+                    <th class="text-nowrap" data-orderable="false" width="100px">Actions</th>
+                    <th>Ordre</th>
+                    <th>Titre</th>
+                    <th>Slug</th>
+                    <th>Entrées</th>
+                    <th>Groupes</th>
+                    <th>Rôles</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vault in vaults %}
+                    {% if is_granted('vault_view', vault) %}
+                    <tr>
+                        <td class="text-nowrap">
+                            <a href="{{ path(isAdmin ? 'app_admin_vault_view' : 'app_user_vault_view', {slug: vault.slug}) }}" class="btn btn-sm btn-success" title="Voir">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if is_granted('vault_edit', vault) %}
+                                <a href="{{ path(isAdmin ? 'app_admin_vault_update' : 'app_user_vault_update', {id: vault.id}) }}" class="btn btn-sm btn-secondary" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td>{{ vault.vaultOrder }}</td>
+                        <td>{{ vault.title }}</td>
+                        <td>{{ vault.slug }}</td>
+                        <td>{{ vault.entries|length }}</td>
+                        <td>
+                            {% for group in vault.groups %}
+                                <span class="badge bg-info">{{ group.name }}</span>
+                            {% else %}
+                                -
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% for role in vault.roles ?? [] %}
+                                <span class="badge bg-secondary">{{ role }}</span>
+                            {% else %}
+                                -
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block localscript %}
+<script>
+$(document).ready(function() {
+    $('#table').DataTable({
+        order: [[1, 'asc']]
+    });
+});
+</script>
+{% endblock %}

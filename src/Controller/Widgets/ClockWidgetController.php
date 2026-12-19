@@ -3,6 +3,7 @@
 namespace App\Controller\Widgets;
 
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Voter\WidgetVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,7 +49,7 @@ class ClockWidgetController extends AbstractController
 
     #[Route('/user/widget/clock/{pageWidgetId}', name: 'app_user_pagewidget_clock')]
     #[Route('/admin/widget/clock/{pageWidgetId}', name: 'app_admin_pagewidget_clock')]
-    public function __invoke(int $pageWidgetId, PageWidgetRepository $pageWidgetRepository, ?string $_route): Response
+    public function __invoke(int $pageWidgetId, PageWidgetRepository $pageWidgetRepository, WidgetConfigResolver $widgetConfigResolver, ?string $_route): Response
     {
         $isAdmin = str_starts_with($_route, 'app_admin');
 
@@ -60,10 +61,10 @@ class ClockWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()->getConfig() ?? [];
+        $config = $widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $mainTimezone = $content['timezone'] ?? $config['timezone']['default'] ?? 'Europe/Paris';
-        $extraTimezonesRaw = $content['extraTimezones'] ?? $config['extraTimezones']['default'] ?? '';
+        $mainTimezone = $config['timezone'] ?? 'Europe/Paris';
+        $extraTimezonesRaw = $config['extraTimezones'] ?? '';
         $extraTimezones = array_filter(array_map('trim', explode(',', $extraTimezonesRaw)));
 
         return $this->render('widget/clock.html.twig', [

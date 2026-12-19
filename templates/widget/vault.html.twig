@@ -1,0 +1,160 @@
+{% if canManage %}
+<div class="widget-actions">
+    <a href="{{ path(routeList) }}" class="btn btn-sm btn-outline-secondary" title="Gérer mes coffres-forts"><i class="fas fa-eye"></i></a>
+</div>
+{% endif %}
+
+{% set uniqueId = pageWidget.id %}
+<div class="vault-widget" data-vault-widget-id="{{ uniqueId }}">
+    <style>
+        .vault-widget .vault-group:last-child { margin-bottom: 0 !important; }
+    </style>
+
+    {% if isAll and showNav %}
+        <div class="vault-nav mb-2 d-flex gap-1 flex-wrap">
+            <a href="#" class="badge vault-nav-all active" data-vault="all" style="background: var(--bs-primary); cursor: pointer;">Tous</a>
+            {% for group in groups %}
+                <a href="#" class="badge vault-nav-filter" data-vault="{{ group.vault.id }}" style="background: var(--bs-secondary); cursor: pointer;">{{ group.vault.title }}</a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if showSearch %}
+        <input type="text" class="form-control form-control-sm mb-2 vault-search" placeholder="Rechercher...">
+    {% endif %}
+
+    {% for group in groups %}
+        <div class="vault-group card mb-2"
+             data-vault-group-id="{{ group.vault.id }}">
+            <div class="vault-group-header card-header d-flex align-items-center justify-content-between py-2{% if isAll %} vault-group-toggle{% endif %}"
+                 {% if isAll %}style="cursor: pointer;"{% endif %}>
+                <span class="fw-semibold">
+                    <i class="fas fa-vault text-muted me-1"></i>{{ group.vault.title }}
+                </span>
+                <span class="d-flex align-items-center gap-2">
+                    <span class="badge bg-secondary">{{ group.entries|length }}</span>
+                    {% if isAll %}
+                        <i class="fas fa-chevron-down vault-group-caret"></i>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="vault-group-body card-body p-0">
+                {% for entry in group.entries %}
+                    <div class="card vault-entry-row m-2" data-entry-id="{{ entry.id }}"
+                         data-search="{{ (entry.title ~ ' ' ~ (entry.login ?? '') ~ ' ' ~ (entry.url ?? ''))|lower|e('html_attr') }}">
+                        <div class="card-body bg-dark py-2 px-3">
+                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">{{ entry.title }}</div>
+                                    {% if entry.url %}
+                                        <div class="small"><a href="{{ entry.url }}" target="_blank" rel="noopener">{{ entry.url }}</a></div>
+                                    {% endif %}
+                                    <div class="small text-muted">
+                                        {% if entry.login %}<span><i class="fas fa-user"></i> {{ entry.login }}</span><button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-copy-login-btn align-baseline" data-login="{{ entry.login }}" title="Copier l'identifiant"><i class="fas fa-copy"></i></button><span class="mx-1">&middot;</span>{% endif %}
+                                        <span class="vault-password" data-hidden="1">••••••</span>
+                                        <button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-reveal-btn align-baseline" data-entry-id="{{ entry.id }}" data-reveal-url="{{ path(routeReveal, {id: entry.id}) }}" title="Afficher"><i class="fas fa-eye"></i></button>
+                                        <button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-copy-btn align-baseline" data-entry-id="{{ entry.id }}" data-reveal-url="{{ path(routeReveal, {id: entry.id}) }}" title="Copier"><i class="fas fa-copy"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+(function () {
+    var widgetId = {{ uniqueId }};
+    var isAll = {{ isAll ? 'true' : 'false' }};
+    var root = document.querySelector('.vault-widget[data-vault-widget-id="' + widgetId + '"]');
+    if (!root || root.dataset.vaultInit) { return; }
+    root.dataset.vaultInit = '1';
+
+    var $ = window.jQuery;
+    if (!$) { return; }
+
+    function storageKey(vaultId) {
+        return 'vault-widget-' + widgetId + '-vault-' + vaultId;
+    }
+
+    function setCollapsed($group, collapsed) {
+        var $body = $group.find('.vault-group-body');
+        var $caret = $group.find('.vault-group-caret');
+        if (collapsed) {
+            $body.hide();
+            $caret.removeClass('fa-chevron-down').addClass('fa-chevron-right');
+        } else {
+            $body.show();
+            $caret.removeClass('fa-chevron-right').addClass('fa-chevron-down');
+        }
+        $group.data('collapsed', collapsed ? 1 : 0);
+    }
+
+    // État initial des accordéons depuis localStorage (mode « tous les coffres »)
+    if (isAll) {
+        root.querySelectorAll('.vault-group').forEach(function (groupEl) {
+            var $group = $(groupEl);
+            var vaultId = $group.data('vault-group-id');
+            var stored = localStorage.getItem(storageKey(vaultId));
+            setCollapsed($group, stored === '0');
+        });
+
+        $(root).on('click', '.vault-group-toggle', function () {
+            var $group = $(this).closest('.vault-group');
+            var vaultId = $group.data('vault-group-id');
+            var collapsed = !$group.data('collapsed');
+            setCollapsed($group, collapsed);
+            localStorage.setItem(storageKey(vaultId), collapsed ? '0' : '1');
+        });
+    }
+
+    function applyFilters() {
+        var selectedVault = $(root).find('.vault-nav-filter.active').data('vault');
+        if (!selectedVault) { selectedVault = 'all'; }
+        var search = ($(root).find('.vault-search').val() || '').toLowerCase().trim();
+        var hasSearch = search.length > 0;
+
+        $(root).find('.vault-group').each(function () {
+            var $group = $(this);
+            var vaultId = $group.data('vault-group-id');
+            var matchesVault = (selectedVault === 'all' || String(selectedVault) === String(vaultId));
+            var visibleEntries = 0;
+
+            $group.find('.vault-entry-row').each(function () {
+                var $entry = $(this);
+                var haystack = ($entry.data('search') || '').toString();
+                var match = !hasSearch || haystack.indexOf(search) !== -1;
+                $entry.toggle(match);
+                if (match) { visibleEntries++; }
+            });
+
+            var showGroup = matchesVault && (!hasSearch || visibleEntries > 0);
+            $group.toggle(showGroup);
+
+            if (hasSearch && showGroup) {
+                setCollapsed($group, false);
+            } else if (!hasSearch) {
+                var stored = localStorage.getItem(storageKey(vaultId));
+                setCollapsed($group, stored === '0');
+            }
+        });
+    }
+
+    $(root).on('click', '.vault-nav-filter, .vault-nav-all', function (e) {
+        e.preventDefault();
+        var $btn = $(this);
+        $(root).find('.vault-nav-filter, .vault-nav-all')
+            .removeClass('active')
+            .css('background', 'var(--bs-secondary)');
+        $btn.addClass('active').css('background', 'var(--bs-primary)');
+        applyFilters();
+    });
+
+    $(root).on('input', '.vault-search', function () {
+        applyFilters();
+    });
+})();
+</script>

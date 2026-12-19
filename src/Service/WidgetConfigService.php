@@ -5,10 +5,13 @@ namespace App\Service;
 use App\Entity\Group;
 use App\Entity\User;
 use App\Entity\UserGroup;
+use App\Entity\Vault;
+use App\Repository\VaultRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -22,6 +25,7 @@ class WidgetConfigService
         private FormFactoryInterface $formFactory,
         private EntityManagerInterface $em,
         private TokenStorageInterface $tokenStorage,
+        private VaultRepository $vaultRepository,
     ) {
     }
 
@@ -84,6 +88,15 @@ class WidgetConfigService
                     'required' => $required,
                     'attr' => ['class' => 'form-control', 'min' => $definition['min'] ?? 0],
                 ]),
+                'number' => $builder->add($fieldName, IntegerType::class, [
+                    'label' => $label,
+                    'required' => $required,
+                    'attr' => ['class' => 'form-control', 'min' => $definition['min'] ?? 0],
+                ]),
+                'hidden' => $builder->add($fieldName, HiddenType::class, [
+                    'label' => $label,
+                    'required' => false,
+                ]),
                 'textarea' => $builder->add($fieldName, TextareaType::class, [
                     'label' => $label,
                     'required' => $required,
@@ -133,6 +146,21 @@ class WidgetConfigService
                 }
                 $ug = $this->em->getRepository(UserGroup::class)->findOneBy(['user' => $user, 'group' => $group]);
                 return $ug && UserGroup::ROLE_MASTER === $ug->getRole();
+            },
+            'accessible_vaults' => function (?Vault $vault) {
+                if (!$vault instanceof Vault) {
+                    return false;
+                }
+
+                $user = $this->tokenStorage->getToken()?->getUser();
+                if (!$user instanceof User) {
+                    return false;
+                }
+                if ($user->hasRole('ROLE_ADMIN')) {
+                    return true;
+                }
+
+                return $this->vaultRepository->isVaultAccessibleForUser($vault, $user);
             },
             default => null,
         };

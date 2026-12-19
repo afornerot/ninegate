@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% macro render_entries(entries, vault, isAdmin, routeentry_update, routeentry_delete, routereveal) %}
+    <ul class="vault-tree-entries">
+        {% for entry in entries %}
+            <li class="vault-tree-entry vault-entry-row" data-entry-id="{{ entry.id }}">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold"><i class="fas fa-key text-muted me-1"></i>{{ entry.title }}</div>
+                        <div class="small text-muted">
+                            {% if entry.login %}<span><i class="fas fa-user"></i> {{ entry.login }}</span><button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-copy-login-btn align-baseline" data-login="{{ entry.login }}" title="Copier l'identifiant"><i class="fas fa-copy"></i></button>{% endif %}
+                            {% if entry.url %}{% if entry.login %} &middot; {% endif %}<a href="{{ entry.url }}" target="_blank" rel="noopener">{{ entry.url }}</a>{% endif %}
+                        </div>
+                        <div class="small text-muted mt-1">
+                            <span class="vault-password" data-hidden="1">••••••</span>
+                            <button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-reveal-btn align-baseline"
+                                    data-entry-id="{{ entry.id }}" data-reveal-url="{{ path(routereveal, {id: entry.id}) }}" title="Afficher">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-link p-0 ms-1 vault-copy-btn align-baseline"
+                                    data-entry-id="{{ entry.id }}" data-reveal-url="{{ path(routereveal, {id: entry.id}) }}" title="Copier">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% if is_granted('vault_edit', vault) %}
+                        <div class="d-flex gap-1">
+                            <a href="{{ path(routeentry_update, {vaultId: vault.id, id: entry.id}) }}" class="btn btn-sm btn-secondary" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ path(routeentry_delete, {vaultId: vault.id, id: entry.id}) }}" class="btn btn-sm btn-danger" title="Supprimer" onclick="return confirm('Supprimer cette entrée ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{% macro render_tree(nodes, vault, isAdmin, routeentry_submit, routeentry_update, routeentry_delete, routereveal, routefolder_submit, routefolder_update, routefolder_delete) %}
+    {% for node in nodes %}
+        <div class="vault-folder card mb-3">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+                <div>
+                    <i class="fas fa-folder text-warning me-1"></i>
+                    <strong>{{ node.folder.title }}</strong>
+                    <span class="badge bg-secondary ms-1">{{ node.entries|length }}</span>
+                </div>
+                {% if is_granted('vault_edit', vault) %}
+                    <div class="d-flex gap-1">
+                        <a href="{{ path(routeentry_submit, {vaultId: vault.id, folder: node.folder.id}) }}" class="btn btn-sm btn-primary" title="Nouvelle entrée dans ce dossier">
+                            <i class="fas fa-plus"></i> <i class="fas fa-key"></i>
+                        </a>
+                        <a href="{{ path(routefolder_submit, {vaultId: vault.id, parent: node.folder.id}) }}" class="btn btn-sm btn-outline-primary" title="Sous-dossier">
+                            <i class="fas fa-plus"></i> <i class="fas fa-folder"></i>
+                        </a>
+                        <a href="{{ path(routefolder_update, {vaultId: vault.id, id: node.folder.id}) }}" class="btn btn-sm btn-secondary" title="Modifier le dossier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ path(routefolder_delete, {vaultId: vault.id, id: node.folder.id}) }}" class="btn btn-sm btn-danger" title="Supprimer le dossier" onclick="return confirm('Supprimer ce dossier ? Les sous-dossiers et entrées remonteront au dossier parent.')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-body p-2">
+                {% if node.entries|length > 0 %}
+                    {{ _self.render_entries(node.entries, vault, isAdmin, routeentry_update, routeentry_delete, routereveal) }}
+                {% endif %}
+                {% if node.children|length > 0 %}
+                    <div class="ms-3">
+                        {{ _self.render_tree(node.children, vault, isAdmin, routeentry_submit, routeentry_update, routeentry_delete, routereveal, routefolder_submit, routefolder_update, routefolder_delete) }}
+                    </div>
+                {% endif %}
+                {% if node.entries|length == 0 and node.children|length == 0 %}
+                    <p class="text-muted small mb-0 p-1">Dossier vide.</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% endmacro %}
+
+{% block body %}
+{% import _self as vaultTree %}
+<h1>{{ title }}</h1>
+<div class="d-flex gap-2 mb-3">
+    {% if is_granted('vault_edit', vault) %}
+        <a href="{{ path(routeentry_submit, {vaultId: vault.id}) }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvelle entrée
+        </a>
+        <a href="{{ path(routefolder_submit, {vaultId: vault.id}) }}" class="btn btn-outline-primary">
+            <i class="fas fa-folder-plus"></i> Nouveau dossier
+        </a>
+        <a href="{{ path(isAdmin ? 'app_admin_vault_update' : 'app_user_vault_update', {id: vault.id}) }}" class="btn btn-secondary">
+            <i class="fas fa-edit"></i> Modifier le coffre-fort
+        </a>
+    {% endif %}
+    <a href="{{ path(isAdmin ? 'app_admin_vault_list' : 'app_user_vault_list') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+{% if rootEntries|length > 0 %}
+    <div class="vault-folder card mb-3">
+        <div class="card-header d-flex align-items-center justify-content-between py-2">
+            <div>
+                <i class="fas fa-vault text-muted me-1"></i>
+                <strong>Racine du coffre</strong>
+                <span class="badge bg-secondary ms-1">{{ rootEntries|length }}</span>
+            </div>
+        </div>
+        <div class="card-body p-2">
+            {{ vaultTree.render_entries(rootEntries, vault, isAdmin, routeentry_update, routeentry_delete, routereveal) }}
+        </div>
+    </div>
+{% endif %}
+
+{{ vaultTree.render_tree(tree, vault, isAdmin, routeentry_submit, routeentry_update, routeentry_delete, routereveal, routefolder_submit, routefolder_update, routefolder_delete) }}
+
+{% if tree|length == 0 and rootEntries|length == 0 %}
+    <div class="alert alert-info">Ce coffre-fort ne contient encore aucune entrée.</div>
+{% endif %}
+{% endblock %}
+
+{% block localstyle %}
+<style>
+.vault-tree-entries { list-style: none; margin: 0; padding: 0; }
+.vault-tree-entry { padding: 0.4rem; border-bottom: 1px solid var(--bs-border-color); }
+.vault-tree-entry:last-child { border-bottom: 0; }
+.vault-folder { border-left: 3px solid var(--bs-warning); }
+</style>
+{% endblock %}

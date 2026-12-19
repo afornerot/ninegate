@@ -5,6 +5,7 @@ namespace App\Controller\Widgets;
 use App\Repository\BlogArticleRepository;
 use App\Repository\BlogRepository;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Voter\WidgetVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,6 +17,7 @@ class BlogWidgetController extends AbstractController
     public function __construct(
         private BlogArticleRepository $blogArticleRepository,
         private BlogRepository $blogRepository,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -33,10 +35,10 @@ class BlogWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
 
         $content = $pageWidget->getContent() ?? [];
-        $config = $pageWidget->getWidget()->getConfig() ?? [];
+        $config = $this->widgetConfigResolver->resolve($pageWidget->getWidget(), $content);
 
-        $nbArticles = $content['nbArticles'] ?? $config['nbArticles']['default'] ?? 10;
-        $mode = $content['mode'] ?? $config['mode']['default'] ?? 'all';
+        $nbArticles = $config['nbArticles'] ?? 10;
+        $mode = $config['mode'] ?? 'all';
 
         $user = $this->getUser();
 

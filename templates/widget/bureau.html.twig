@@ -1,16 +1,22 @@
+{% set displayMode = config.display|default('medium') %}
+{% set defaultIcon = '**public**/medias/icon/icon_pin.png' %}
+<div class="bureau-widget{% if displayMode == 'compact' %} bureau-widget-compact{% endif %}">
 {# Size toggle - available to all users, positioned like widget-actions #}
 <div class="widget-actions">
     <button type="button" class="btn btn-sm btn-outline-secondary bureau-size-toggle"
             data-bureau-id="{{ pageWidget.id }}"
-            data-current="{{ config.display|default('medium') }}"
+            data-current="{{ displayMode }}"
+            data-modes="small,medium,large,list,compact"
             data-show-fav="{{ config.showFavorites|default(false) ? '1' : '0' }}"
             title="Changer la taille d'affichage">
-        {% if config.display|default('medium') == 'small' %}
+        {% if displayMode == 'small' %}
             <i class="fas fa-th"></i>
-        {% elseif config.display|default('medium') == 'large' %}
+        {% elseif displayMode == 'large' %}
             <i class="fas fa-th-large"></i>
-        {% elseif config.display|default('medium') == 'list' %}
+        {% elseif displayMode == 'list' %}
             <i class="fas fa-list"></i>
+        {% elseif displayMode == 'compact' %}
+            <i class="fas fa-bars"></i>
         {% else %}
             <i class="fas fa-th-large"></i>
         {% endif %}
@@ -38,20 +44,20 @@
 <input type="text" class="form-control form-control-sm mb-2 bureau-search" placeholder="Rechercher...">
 {% endif %}
 
+{# Sections wrapper #}
+<div class="bureau-sections">
 {# Favorites section #}
 {% if config.showFavorites and favoriteItems|length > 0 %}
     <div class="itemlink-category-section" data-cat-section="fav" data-bureau-id="{{ pageWidget.id }}">
         {% if not config.categoryId %}
             <h6 class="itemlink-category-title mt-2 mb-1" style="opacity: 0.7;"><i class="fas fa-heart text-danger"></i> Favoris</h6>
         {% endif %}
-        <div class="itemlink-items itemlink-{{ config.display|default('medium') }}">
+        <div class="itemlink-items itemlink-{{ displayMode }}">
             {% for item in favoriteItems %}
                 <div class="itemlink-item itemlink-fav {% if not item.bgcolor %}bg-dark{% endif %}" data-cat="fav" {% if item._isBookmark is not defined or not item._isBookmark %}data-origin-cat="{{ item.category.id }}"{% endif %} data-title="{{ item.title|lower }}" data-summary="{{ item.summary|default('')|lower }}"
                      title="{{ item.title }}{% if item.summary %}\n{{ item.summary }}{% endif %}{% if item.description %}\n{{ item.description }}{% endif %}"
                      style="{% if item.bgcolor %}background-color: {{ item.bgcolor }};{% endif %}{% if item.color %} color: {{ item.color }};{% elseif not item.bgcolor %} color: #fff;{% endif %}">
-                    {% if item.icon %}
-                        <img src="{{ bninefile(item.icon.route ) }}" class="itemlink-item-icon" alt="">
-                    {% endif %}
+                    <img src="{{ bninefile(item.icon ? item.icon.route : defaultIcon) }}" class="itemlink-item-icon" alt="">
                     <div class="itemlink-item-content">
                         <strong>{{ item.title }}</strong>
                         {% if item.summary %}
@@ -88,16 +94,14 @@
             {% if not config.categoryId or (config.showFavorites and favoriteItems|length > 0) %}
                 <h6 class="itemlink-category-title mt-4 mb-1" style="opacity: 0.7;">{{ item.category.title }}</h6>
             {% endif %}
-            <div class="itemlink-items itemlink-{{ config.display|default('medium') }}">
+            <div class="itemlink-items itemlink-{{ displayMode }}">
     {% endif %}
 
     {% set isFav = item.id in favoriteIds %}
     <div class="itemlink-item {% if not item.bgcolor %}bg-dark{% endif %} {% if isFav %}itemlink-fav{% endif %}" data-cat="{{ item.category.id }}" data-title="{{ item.title|lower }}" data-summary="{{ item.summary|default('')|lower }}"
          title="{{ item.title }}{% if item.summary %}\n{{ item.summary }}{% endif %}{% if item.description %}\n{{ item.description }}{% endif %}"
          style="{% if item.bgcolor %}background-color: {{ item.bgcolor }};{% endif %}{% if item.color %} color: {{ item.color }};{% elseif not item.bgcolor %} color: #fff;{% endif %}">
-        {% if item.icon %}
-            <img src="{{ bninefile(item.icon.route ) }}" class="itemlink-item-icon" alt="">
-        {% endif %}
+        <img src="{{ bninefile(item.icon ? item.icon.route : defaultIcon) }}" class="itemlink-item-icon" alt="">
         <div class="itemlink-item-content">
             <strong>{{ item.title }}</strong>
             {% if item.summary %}
@@ -122,3 +126,5 @@
         </div>
     {% endif %}
 {% endfor %}
+</div>
+</div>

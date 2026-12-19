@@ -223,6 +223,7 @@ class PageController extends AbstractController
         }
 
         $widgets = $this->pageWidgetRepository->findBy(['page' => $page], ['widgetOrder' => 'ASC']);
+        $widgets = array_filter($widgets, fn ($pageWidget) => $pageWidget->getWidget()?->isEffectivelyEnabled() ?? false);
 
         return $this->render('page/view.html.twig', [
             'usemenu' => true,

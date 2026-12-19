@@ -3,13 +3,33 @@
 {% block body %}
 <h1>{{ title }}</h1>
 
-<a href="{{ path(routesubmit) }}" class="btn btn-primary mb-3">Nouvelle Icône</a>
+<div class="d-flex gap-2 mb-3 align-items-center">
+    <a href="{{ path(routesubmit) }}" class="btn btn-primary">Nouvelle Icône</a>
+    <input type="text" class="form-control ms-auto" id="iconSearch" placeholder="Rechercher par tag..." style="max-width: 300px;">
+</div>
 
-<div class="d-flex flex-wrap gap-3">
+<div class="d-flex flex-wrap gap-3" id="iconList">
 {% for icon in icons %}
-    <a href="{{ path(routeupdate, {id: icon.id}) }}" class="text-decoration-none" title="{{ icon.tags }}">
+    <a href="{{ path(routeupdate, {id: icon.id}) }}" class="text-decoration-none icon-list-item" title="{{ icon.tags }}" data-tags="{{ icon.tags|lower }}">
         <img src="{{ bninefile(icon.route) }}" style="height: 48px;">
     </a>
 {% endfor %}
 </div>
+{% endblock %}
+
+{% block localscript %}
+<script>
+$(document).ready(function () {
+    $('#iconSearch').on('input', function () {
+        var search = $(this).val().toLowerCase().trim();
+        $('#iconList .icon-list-item').each(function () {
+            if (!search || ($(this).data('tags') || '').indexOf(search) !== -1) {
+                $(this).show();
+            } else {
+                $(this).hide();
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

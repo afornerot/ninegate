@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+{{ form_start(form) }}
+<div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-success">Valider</button>
+    <a href="{{ path(routecancel, {slug: vault.slug}) }}" class="btn btn-secondary">Annuler</a>
+    {% if entry.id is defined and entry.id %}
+        <a href="{{ path(isAdmin ? 'app_admin_vaultentry_delete' : 'app_user_vaultentry_delete', {vaultId: vault.id, id: entry.id}) }}" class="btn btn-danger ms-auto" onclick="return confirm('Supprimer cette entrée ?')">
+            <i class="fas fa-trash"></i> Supprimer
+        </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Entrée</h5>
+            </div>
+            <div class="card-body">
+                {{ form_row(form.title) }}
+                {{ form_row(form.folder) }}
+                {{ form_row(form.login) }}
+                {{ form_row(form.password) }}
+                {{ form_row(form.url) }}
+                {{ form_row(form.notes) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ form_end(form) }}
+{% endblock %}

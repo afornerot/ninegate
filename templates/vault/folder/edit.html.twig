@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+{{ form_start(form) }}
+<div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-success">Valider</button>
+    <a href="{{ path(routecancel, {slug: vault.slug}) }}" class="btn btn-secondary">Annuler</a>
+    {% if folder.id is defined and folder.id %}
+        <a href="{{ path(isAdmin ? 'app_admin_vaultfolder_delete' : 'app_user_vaultfolder_delete', {vaultId: vault.id, id: folder.id}) }}" class="btn btn-danger ms-auto" onclick="return confirm('Supprimer ce dossier ? Les sous-dossiers et entrées remonteront au dossier parent.')">
+            <i class="fas fa-trash"></i> Supprimer
+        </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Dossier</h5>
+            </div>
+            <div class="card-body">
+                {{ form_row(form.title) }}
+                {{ form_row(form.parent) }}
+                {{ form_row(form.sortOrder) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ form_end(form) }}
+{% endblock %}

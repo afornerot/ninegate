@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+<div class="d-flex gap-2 mb-3">
+    <a href="{{ path('app_admin_widget_submit') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Ajouter un widget
+    </a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>Widget</th>
+            <th>Type</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for widget in widgets %}
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    {% if widget.icon %}
+                        <img src="{{ bninefile(widget.icon.route) }}" alt="" style="height: 28px; width: 28px; object-fit: contain;">
+                    {% endif %}
+                    <div>
+                        <strong>{{ widget.title }}</strong>
+                        {% if widget.description %}
+                            <div class="text-muted small">{{ widget.description }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </td>
+            <td>
+                {% if widget.isTemplate %}
+                    <span class="badge bg-info">Modèle</span>
+                {% elseif widget.template %}
+                    <span class="badge bg-secondary">Enfant de {{ widget.template.title }}</span>
+                {% elseif widget.code %}
+                    <span class="badge bg-light text-dark">Définition ({{ widget.code }})</span>
+                {% else %}
+                    <span class="badge bg-dark">Personnalisé</span>
+                {% endif %}
+                <div class="text-muted small">{{ widget.route }}</div>
+            </td>
+            <td>
+                {% if widget.isEffectivelyEnabled %}
+                    <span class="badge bg-success">Actif</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactif</span>
+                {% endif %}
+                {% if not widget.selectable %}
+                    <span class="badge bg-warning text-dark">Non sélectionnable</span>
+                {% endif %}
+            </td>
+            <td class="text-end">
+                <div class="d-flex justify-content-end gap-1">
+                    <a href="{{ path('app_admin_widget_toggle', {id: widget.id}) }}"
+                       class="btn btn-sm {{ widget.enabled ? 'btn-outline-warning' : 'btn-outline-success' }}"
+                       title="{{ widget.enabled ? 'Désactiver' : 'Activer' }}">
+                        <i class="fas {{ widget.enabled ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
+                    </a>
+                    {% if not widget.code and not widget.isTemplate %}
+                        <a href="{{ path('app_admin_widget_update', {id: widget.id}) }}" class="btn btn-sm btn-secondary" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ path('app_admin_widget_delete', {id: widget.id}) }}" class="btn btn-sm btn-danger" title="Supprimer" onclick="return confirm('Supprimer ce widget ?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="4" class="text-muted">Aucun widget.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -5,9 +5,10 @@ namespace App\Controller;
 use App\Entity\PageWidget;
 use App\Repository\PageRepository;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
+use App\Service\WidgetConfigService;
 use App\Voter\PageVoter;
 use App\Voter\WidgetVoter;
-use App\Service\WidgetConfigService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Filesystem\Filesystem;
@@ -27,6 +28,7 @@ class PageWidgetController extends AbstractController
         private PageRepository $pageRepository,
         private PageWidgetRepository $pageWidgetRepository,
         private WidgetConfigService $widgetConfigService,
+        private WidgetConfigResolver $widgetConfigResolver,
     ) {
     }
 
@@ -91,6 +93,22 @@ class PageWidgetController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $selectedWidget = $widget->getWidget();
+            if (!$selectedWidget || !$selectedWidget->isEffectivelyEnabled() || $selectedWidget->isTemplate() || !$selectedWidget->isSelectable()) {
+                $form->addError(new \Symfony\Component\Form\FormError('Ce widget n\'est pas disponible.'));
+
+                return $this->render('pagewidget/edit.html.twig', [
+                    'usemenu' => true,
+                    'usesidebar' => $isAdmin,
+                    'title' => 'Ajout d\'un Widget',
+                    'form' => $form,
+                    'routecancel' => $listRoute,
+                    'page' => $page,
+                    'widget' => $widget,
+                    'isAdmin' => $isAdmin,
+                    'pageId' => $pageId,
+                ]);
+            }
+
             if ($selectedWidget) {
                 $widget->setTitle($selectedWidget->getTitle());
                 $widget->setTitleBgColor($selectedWidget->getTitleBgColor());
@@ -162,10 +180,10 @@ class PageWidgetController extends AbstractController
 
         $form = $this->createForm(\App\Form\PageWidgetType::class, $widget, $formOptions);
 
-        // Generic widget config form
+        // Generic widget config form (champs modifiables par l'utilisateur)
         $configForm = null;
         $widgetDef = $widget->getWidget();
-        $configFields = $widgetDef?->getConfig() ?? [];
+        $configFields = $widgetDef ? $this->widgetConfigResolver->getUserFieldDefinitions($widgetDef) : [];
         if (!empty($configFields)) {
             $widgetDefaults = $this->widgetConfigService->getDefaults($configFields);
 
@@ -174,7 +192,7 @@ class PageWidgetController extends AbstractController
             }
 
             $instanceConfig = $widget->getContent() ?? [];
-            $mergedConfig = array_merge($widgetDefaults, $instanceConfig);
+            $mergedConfig = $this->widgetConfigResolver->resolve($widgetDef, $instanceConfig);
 
             $configForm = $this->widgetConfigService->buildConfigForm($configFields, $mergedConfig);
             if ($configForm) {
@@ -190,13 +208,15 @@ class PageWidgetController extends AbstractController
                 foreach ($configData as $key => $value) {
                     if (isset($configFields[$key]) && ($configFields[$key]['type'] ?? '') === 'entity') {
                         // Convert entity object to ID for JSON storage
-                        if ($value === null) {
+                        if (null === $value) {
                             $configData[$key] = null;
                         } elseif (is_object($value) && method_exists($value, 'getId')) {
                             $configData[$key] = $value->getId();
                         }
                     }
                 }
+                // Ne conserver que les champs autorisés au niveau de la page
+                $configData = array_intersect_key($configData, $configFields);
                 $widget->setContent($configData);
             }
 
@@ -283,7 +303,7 @@ class PageWidgetController extends AbstractController
         }
 
         $widget = $pageWidget->getWidget();
-        if (!$widget) {
+        if (!$widget || !$widget->isEffectivelyEnabled()) {
             return new Response('');
         }
 

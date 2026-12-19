@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'form/icon_entity_widget.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+{% if template %}
+    <p class="text-muted">Modèle : {{ template.title }}</p>
+{% endif %}
+
+{{ form_start(form) }}
+<div class="d-flex gap-2 mb-3">
+    <button type="submit" class="btn btn-success">Valider</button>
+    <a href="{{ path('app_admin_widget_list') }}" class="btn btn-secondary">Annuler</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Widget</h5></div>
+            <div class="card-body">
+                {{ form_row(form.title) }}
+                {{ form_row(form.description) }}
+                {{ form_row(form.icon) }}
+                <div class="row">
+                    <div class="col-md-4">{{ form_row(form.withBorder) }}</div>
+                    <div class="col-md-4">{{ form_row(form.withTitle) }}</div>
+                    <div class="col-md-4">{{ form_row(form.hideIfEmpty) }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">{{ form_row(form.height) }}</div>
+                    <div class="col-md-4">{{ form_row(form.enabled) }}</div>
+                    <div class="col-md-4">{{ form_row(form.selectable) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Couleurs</h5></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">{{ form_row(form.titleBgColor, {'attr': {'class': 'form-control color-input'}}) }}</div>
+                    <div class="col-md-6">{{ form_row(form.titleFontColor, {'attr': {'class': 'form-control color-input'}}) }}</div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-6">{{ form_row(form.bodyBgColor, {'attr': {'class': 'form-control color-input'}}) }}</div>
+                    <div class="col-md-6">{{ form_row(form.bodyFontColor, {'attr': {'class': 'form-control color-input'}}) }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        {% if configForm is not null %}
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Configuration</h5></div>
+            <div class="card-body">
+                {% for child in configForm %}
+                    {{ form_row(child) }}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{{ form_end(form) }}
+{% endblock %}

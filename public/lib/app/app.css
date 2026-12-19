@@ -978,6 +978,58 @@ body {
     display: none !important;
 }
 
+/* Compact mode - inline small-styled items, title only, no category headings */
+.itemlink-compact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.bureau-widget-compact .bureau-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.bureau-widget-compact .itemlink-category-section,
+.bureau-widget-compact .itemlink-items.itemlink-compact {
+    display: contents;
+}
+
+.bureau-widget-compact .itemlink-category-title {
+    display: none !important;
+}
+
+.itemlink-compact .itemlink-item {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.5rem;
+    min-height: 90px;
+    width: 96px;
+    gap: 0.25rem;
+}
+
+.itemlink-compact .itemlink-item-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.itemlink-compact .itemlink-item-content {
+    width: 100%;
+}
+
+.itemlink-compact .itemlink-item-content strong {
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+.itemlink-compact .itemlink-summary,
+.itemlink-compact .itemlink-item-desc {
+    display: none !important;
+}
+
 /* Common item styles */
 .itemlink-item {
     position: relative;
@@ -1256,23 +1308,38 @@ body {
 
 /* Widget: Flux RSS */
 .rss-widget .blog-masonry {
-    column-count: 2;
-    column-gap: 0.5rem;
-}
-
-@media (max-width: 992px) {
-    .rss-widget .blog-masonry {
-        column-count: 1;
-    }
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
 }
 
 .rss-widget .blog-masonry-item {
-    break-inside: avoid;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.rss-widget .blog-masonry-item .card {
+    height: 100%;
 }
 
 .rss-widget .blog-masonry-item .card-img-top {
     width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+}
+
+.rss-widget .blog-masonry-item video.card-img-top {
+    display: block;
+    height: 120px;
+    object-fit: cover;
+    background: #000;
+}
+
+.rss-widget .card-text.small,
+.blog-widget-item .card-text.small {
+    font-size: 0.75rem;
 }
 
 .rss-feed-nav .badge {

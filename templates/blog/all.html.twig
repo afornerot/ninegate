@@ -53,7 +53,7 @@
                 {% endif %}
                 <div class="card-body">
                     <h6 class="card-title mb-1">
-                        <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: 'blogs'}) }}" class="text-decoration-none">
+                        <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: 'blogs'}) }}" class="text-decoration-none stretched-link">
                             {{ article.title }}
                         </a>
                     </h6>
@@ -67,9 +67,6 @@
                     {% if article.content %}
                         <p class="card-text small content-preview">{{ article.content|slice(0, 120)|nl2br }}{% if article.content|length > 120 %}...{% endif %}</p>
                     {% endif %}
-                    <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: 'blogs'}) }}" class="btn btn-sm btn-primary">
-                        Lire la suite
-                    </a>
                 </div>
             </div>
         </div>

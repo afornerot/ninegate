@@ -3,80 +3,104 @@
 {% block body %}
 <h1>{{ title }}</h1>
 
-<div class="d-flex gap-2 mb-3">
-    <button type="button" class="btn btn-success link-save-btn"
-            data-save-url="{{ path(routeSave, {pageWidgetId: pageWidget.id}) }}"
-            data-page="{{ page.id }}">
-        <i class="fas fa-save"></i> Sauvegarder
-    </button>
+<div class="d-flex gap-2 mb-3 align-items-center">
     <a href="{{ path(routecancel, {slug: page.slug}) }}" class="btn btn-secondary">Retour</a>
-    <button type="button" class="btn btn-outline-primary ms-auto" id="addLinkBtn-{{ pageWidget.id }}">
+    <button type="button" class="btn btn-outline-primary ms-auto" id="addLinkBtn">
         <i class="fas fa-plus"></i> Ajouter un lien
     </button>
 </div>
 
-<div id="link-list-{{ pageWidget.id }}">
-    {% for link in links %}
-        <div class="card mb-2 link-card">
-            <div class="card-body p-2">
-                <div class="row g-2 align-items-start">
-                    {# Colonne 1 : Icône #}
-                    <div class="col-md-1 text-center">
-                        <img class="link-icon-preview"
-                             src="{% if link.iconId is defined and link.iconId %}{% for icon in icons %}{% if icon.id == link.iconId %}{{ bninefile(icon.route) }}{% endif %}{% endfor %}{% endif %}"
-                             style="width: 48px; height: 48px; object-fit: contain; margin-bottom: 4px; {% if not link.iconId is defined or not link.iconId %}display: none;{% endif %}">
-                        <input type="hidden" class="link-icon-id" value="{{ link.iconId|default('') }}">
-                        <div class="d-flex gap-1 justify-content-center mt-1">
-                            <button type="button" class="btn btn-sm btn-outline-primary link-icon-btn" title="Choisir une icône">
+<div class="card" id="linkEditor" data-save-url="{{ path(routeSave, {pageWidgetId: pageWidget.id}) }}">
+    <div class="card-body p-3">
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered mb-0" id="linkTable">
+                <thead>
+                    <tr>
+                        <th class="text-nowrap" data-orderable="false" width="140px">Actions</th>
+                        <th class="text-nowrap" data-orderable="false" width="70px">Icône</th>
+                        <th>Titre</th>
+                        <th class="col-url">URL</th>
+                        <th>Résumé</th>
+                        <th class="text-nowrap" data-orderable="false">Couleurs</th>
+                        <th class="text-nowrap" data-orderable="false" width="70px">Nouvel onglet</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{# Edit / add modal #}
+<div class="modal fade" id="linkEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="linkEditModalTitle">Ajouter un lien</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-3 text-center">
+                        <img id="linkEditIconPreview" src="" alt=""
+                             style="width: 64px; height: 64px; object-fit: contain; margin-bottom: 8px; display: none;">
+                        <input type="hidden" id="linkEditIconId" value="">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="linkEditIconBtn" title="Choisir une icône">
                                 <i class="fas fa-icons"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger link-icon-clear" title="Retirer" style="{% if not link.iconId is defined or not link.iconId %}display: none;{% endif %}">
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="linkEditIconClear" title="Retirer" style="display: none;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
                     </div>
-                    {# Colonne 2 : Titre / URL / Résumé / Couleurs / Flag #}
-                    <div class="col-md-4">
-                        <input type="text" class="form-control form-control-sm link-title mb-2" placeholder="Titre *" value="{{ link.title|default('') }}">
-                        <input type="url" class="form-control form-control-sm link-url mb-2" placeholder="URL *" value="{{ link.url|default('') }}">
-                        <input type="text" class="form-control form-control-sm link-summary mb-2" placeholder="Résumé" value="{{ link.summary|default('') }}">
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <label class="form-label small">Fond</label>
-                                <input type="text" class="form-control form-control-sm color-input link-bgcolor" value="{{ link.bgcolor|default('') }}">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small">Texte</label>
-                                <input type="text" class="form-control form-control-sm color-input link-color" value="{{ link.color|default('') }}">
-                            </div>
+                    <div class="col-md-9">
+                        <div class="mb-2">
+                            <label class="form-label small" for="linkEditTitle">Titre *</label>
+                            <input type="text" class="form-control form-control-sm" id="linkEditTitle">
                         </div>
-                        <div class="form-check mt-2">
-                            <input type="checkbox" class="form-check-input link-new-tab" {% if link.newTab|default(true) %}checked{% endif %}>
-                            <label class="form-check-label small">Ouvrir dans un nouvel onglet</label>
+                        <div class="mb-2">
+                            <label class="form-label small" for="linkEditUrl">URL *</label>
+                            <input type="url" class="form-control form-control-sm" id="linkEditUrl">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small" for="linkEditSummary">Résumé</label>
+                            <input type="text" class="form-control form-control-sm" id="linkEditSummary">
                         </div>
                     </div>
-                    {# Colonne 3 : Description #}
-                    <div class="col-md-7">
-                        <textarea class="form-control form-control-sm link-description" rows="5" placeholder="Description">{{ link.description|default('') }}</textarea>
+                    <div class="col-12">
+                        <label class="form-label small" for="linkEditDescription">Description</label>
+                        <textarea class="form-control form-control-sm" id="linkEditDescription" rows="4"></textarea>
                     </div>
-                </div>
-                <div class="d-flex justify-content-end mt-2">
-                    <button class="btn btn-sm btn-outline-danger link-delete" title="Supprimer">
-                        <i class="fas fa-trash"></i> Supprimer
-                    </button>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="linkEditBgcolor">Fond</label>
+                        <input type="text" class="form-control form-control-sm color-input" id="linkEditBgcolor">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="linkEditColor">Texte</label>
+                        <input type="text" class="form-control form-control-sm color-input" id="linkEditColor">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="linkEditNewTab" checked>
+                            <label class="form-check-label small" for="linkEditNewTab">Ouvrir dans un nouvel onglet</label>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="linkEditApply">
+                    <i class="fas fa-check"></i> Valider
+                </button>
+            </div>
         </div>
-    {% endfor %}
-</div>
-
-<div id="link-no-links-{{ pageWidget.id }}" class="text-muted text-center p-3" {% if links|length > 0 %}style="display:none"{% endif %}>
-    Aucun lien. Ajoutez-en un avec le bouton "Ajouter un lien" en haut.
+    </div>
 </div>
 
 {# Icon picker modal #}
 <div class="modal fade" id="iconPickerModalLink" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Choisir une icône</h5>
@@ -97,4 +121,304 @@
         </div>
     </div>
 </div>
+
+<script id="link-edit-data" type="application/json">
+{
+    "links": {{ links|json_encode|raw }},
+    "icons": [
+        {% for icon in icons %}
+        {"id": {{ icon.id }}, "route": {{ bninefile(icon.route)|json_encode|raw }}, "tags": {{ icon.tags|default('')|json_encode|raw }}}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block localscript %}
+<script>
+$(document).ready(function () {
+    var dataEl = document.getElementById('link-edit-data');
+    var data = dataEl ? JSON.parse(dataEl.textContent) : { links: [], icons: [] };
+
+    var iconById = {};
+    (data.icons || []).forEach(function (icon) {
+        iconById[String(icon.id)] = icon;
+    });
+
+    var links = (data.links || []).map(function (link) {
+        return {
+            title: link.title || '',
+            url: link.url || '',
+            summary: link.summary || '',
+            description: link.description || '',
+            iconId: link.iconId !== undefined && link.iconId !== null && link.iconId !== '' ? link.iconId : null,
+            bgcolor: link.bgcolor || '',
+            color: link.color || '',
+            newTab: link.newTab === undefined ? true : !!link.newTab
+        };
+    });
+
+    var table = $('#linkTable').DataTable({
+        order: [[2, 'asc']],
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100, -1],
+        autoWidth: false,
+        columnDefs: [
+            { targets: 0, width: '140px' },
+            { targets: 3, width: '35%' },
+            { targets: 6, width: '60px', className: 'text-center' }
+        ]
+    });
+
+    function escapeHtml(value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function isHexColor(value) {
+        return /^#[0-9A-Fa-f]{3,8}$/.test(value || '');
+    }
+
+    function colorSwatch(value) {
+        if (!isHexColor(value)) {
+            return '<span class="text-muted small">-</span>';
+        }
+        return '<span class="d-inline-block border rounded" style="width: 20px; height: 20px; background-color: ' + value + ';"></span>';
+    }
+
+    function renderRows() {
+        var rows = links.map(function (link, index) {
+            var icon = link.iconId ? iconById[String(link.iconId)] : null;
+            var iconHtml = icon
+                ? '<img src="' + escapeHtml(icon.route) + '" alt="" style="width: 36px; height: 36px; object-fit: contain;">'
+                : '<span class="text-muted"><i class="fas fa-link"></i></span>';
+
+            var colorsHtml = colorSwatch(link.bgcolor) + ' ' + colorSwatch(link.color);
+            var newTabHtml = link.newTab
+                ? '<i class="fas fa-check text-success" title="Oui"></i>'
+                : '<i class="fas fa-times text-muted" title="Non"></i>';
+
+            var actionsHtml =
+                '<div class="btn-group btn-group-sm">' +
+                    '<button type="button" class="btn btn-secondary link-row-edit" data-index="' + index + '" title="Modifier"><i class="fas fa-edit"></i></button>' +
+                    '<button type="button" class="btn btn-outline-secondary link-row-duplicate" data-index="' + index + '" title="Dupliquer"><i class="fas fa-copy"></i></button>' +
+                    '<button type="button" class="btn btn-outline-danger link-row-delete" data-index="' + index + '" title="Supprimer"><i class="fas fa-trash"></i></button>' +
+                '</div>';
+
+            return [
+                actionsHtml,
+                iconHtml,
+                '<strong>' + escapeHtml(link.title) + '</strong>',
+                '<span class="small text-break">' + escapeHtml(link.url) + '</span>',
+                escapeHtml(link.summary),
+                colorsHtml,
+                newTabHtml
+            ];
+        });
+
+        table.clear().rows.add(rows).draw(false);
+    }
+
+    function showToast(message, type) {
+        var $container = $('.toast-container');
+        if (!$container.length) {
+            $container = $('<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>').appendTo('body');
+        }
+        var $toast = $('<div class="toast align-items-center text-bg-' + type + ' border-0 show" role="alert"></div>');
+        $toast.html('<div class="d-flex"><div class="toast-body">' + escapeHtml(message) + '</div>' +
+            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>');
+        $container.append($toast);
+        setTimeout(function () { $toast.remove(); }, 3000);
+    }
+
+    var saveUrl = $('#linkEditor').data('save-url');
+
+    var saveChain = $.when();
+
+    function persistLinks(successMessage) {
+        saveChain = saveChain.then(function () {
+            return $.ajax({
+                url: saveUrl,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ links: links })
+            }).done(function (response) {
+                if (response && response.success) {
+                    showToast(successMessage, 'success');
+                } else {
+                    showToast('Erreur lors de la sauvegarde', 'danger');
+                }
+            }).fail(function () {
+                showToast('Erreur lors de la sauvegarde', 'danger');
+            });
+        }).then(null, function () {});
+        return saveChain;
+    }
+
+    var editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('linkEditModal'));
+    var currentIndex = -1;
+
+    function setIconPreview(iconId) {
+        var icon = iconId ? iconById[String(iconId)] : null;
+        $('#linkEditIconId').val(icon ? String(icon.id) : '');
+        if (icon) {
+            $('#linkEditIconPreview').attr('src', icon.route).show();
+            $('#linkEditIconClear').show();
+        } else {
+            $('#linkEditIconPreview').attr('src', '').hide();
+            $('#linkEditIconClear').hide();
+        }
+    }
+
+    function openEditModal(index) {
+        currentIndex = index;
+        var link = index >= 0 && links[index] ? links[index] : {
+            title: '', url: '', summary: '', description: '',
+            iconId: null, bgcolor: '', color: '', newTab: true
+        };
+
+        $('#linkEditModalTitle').text(index >= 0 ? 'Modifier le lien' : 'Ajouter un lien');
+        $('#linkEditTitle').val(link.title).removeClass('is-invalid');
+        $('#linkEditUrl').val(link.url).removeClass('is-invalid');
+        $('#linkEditSummary').val(link.summary);
+        $('#linkEditDescription').val(link.description);
+        $('#linkEditBgcolor').val(link.bgcolor).trigger('input');
+        $('#linkEditColor').val(link.color).trigger('input');
+        $('#linkEditNewTab').prop('checked', link.newTab !== false);
+        $('#linkEditIconBtn').removeClass('btn-danger');
+        setIconPreview(link.iconId);
+        editModal.show();
+    }
+
+    $('#addLinkBtn').on('click', function () {
+        openEditModal(-1);
+    });
+
+    $(document).on('click', '.link-row-edit', function () {
+        openEditModal(parseInt($(this).data('index'), 10));
+    });
+
+    $(document).on('click', '.link-row-duplicate', function () {
+        var index = parseInt($(this).data('index'), 10);
+        var source = links[index];
+        if (!source) return;
+        links.push({
+            title: source.title + ' (copie)',
+            url: source.url,
+            summary: source.summary,
+            description: source.description,
+            iconId: source.iconId,
+            bgcolor: source.bgcolor,
+            color: source.color,
+            newTab: source.newTab
+        });
+        renderRows();
+        persistLinks('Lien dupliqué');
+    });
+
+    $(document).on('click', '.link-row-delete', function () {
+        var index = parseInt($(this).data('index'), 10);
+        if (!links[index]) return;
+        if (!confirm('Supprimer le lien « ' + links[index].title + ' » ?')) return;
+        links.splice(index, 1);
+        renderRows();
+        persistLinks('Lien supprimé');
+    });
+
+    $('#linkEditIconBtn').on('click', function () {
+        var el = document.getElementById('iconPickerModalLink');
+        if (el) {
+            bootstrap.Modal.getOrCreateInstance(el).show();
+        }
+    });
+
+    $('#linkEditIconClear').on('click', function () {
+        setIconPreview(null);
+    });
+
+    $(document).on('click', '.icon-picker-link-item', function () {
+        var iconId = $(this).data('id');
+        $('#linkEditIconBtn').removeClass('btn-danger');
+        setIconPreview(iconId);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('iconPickerModalLink')).hide();
+    });
+
+    $(document).on('input', '#iconSearchInputLink', function () {
+        var search = $(this).val().toLowerCase().trim();
+        $('#iconGridLink .icon-picker-link-item').each(function () {
+            var $item = $(this);
+            var tags = ($item.data('tags') || '').toString().toLowerCase();
+            if (!search || tags.indexOf(search) !== -1) {
+                $item.show();
+            } else {
+                $item.hide();
+            }
+        });
+    });
+
+    $('#linkEditApply').on('click', function () {
+        var title = ($('#linkEditTitle').val() || '').trim();
+        var url = ($('#linkEditUrl').val() || '').trim();
+        var iconId = $('#linkEditIconId').val() || '';
+        var hasError = false;
+
+        if (!title) {
+            $('#linkEditTitle').addClass('is-invalid');
+            hasError = true;
+        } else {
+            $('#linkEditTitle').removeClass('is-invalid');
+        }
+        if (!url) {
+            $('#linkEditUrl').addClass('is-invalid');
+            hasError = true;
+        } else {
+            $('#linkEditUrl').removeClass('is-invalid');
+        }
+        if (!iconId) {
+            $('#linkEditIconBtn').addClass('btn-danger');
+            hasError = true;
+        } else {
+            $('#linkEditIconBtn').removeClass('btn-danger');
+        }
+        if (hasError) {
+            showToast('Veuillez remplir titre, URL et icône', 'danger');
+            return;
+        }
+
+        var link = {
+            title: title,
+            url: url,
+            summary: ($('#linkEditSummary').val() || '').trim(),
+            description: $('#linkEditDescription').val() || '',
+            iconId: iconId,
+            bgcolor: ($('#linkEditBgcolor').val() || '').trim(),
+            color: ($('#linkEditColor').val() || '').trim(),
+            newTab: $('#linkEditNewTab').is(':checked')
+        };
+
+        if (currentIndex >= 0 && links[currentIndex]) {
+            links[currentIndex] = link;
+        } else {
+            links.push(link);
+        }
+
+        renderRows();
+        editModal.hide();
+        persistLinks(currentIndex >= 0 ? 'Lien modifié' : 'Lien ajouté');
+    });
+
+    renderRows();
+});
+</script>
+<style>
+#linkTable td:nth-child(4) {
+    min-width: 320px;
+    max-width: 480px;
+    word-break: break-all;
+}
+</style>
 {% endblock %}

@@ -1,6 +1,7 @@
 parameters:
   appEnv: "%env(resolve:APP_ENV)%"
   appSecret: "%env(resolve:APP_SECRET)%"
+  appEncryptKey: "%env(resolve:APP_ENCRYPT_KEY)%"
   appName: "%env(resolve:APP_NAME)%"
   appNoreply: "%env(resolve:APP_NOREPLY)%"
   appAdmin: "%env(resolve:APP_ADMIN)%"

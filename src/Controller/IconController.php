@@ -115,7 +115,7 @@ class IconController extends AbstractController
         return $this->render('icon/edit.html.twig', [
             'usemenu' => true,
             'usesidebar' => true,
-            'title' => 'Modifier Icône = '.$icon->getRoute(),
+            'title' => 'Modifier Icône',
             'form' => $form,
             'routecancel' => $listRoute,
             'routedelete' => $isAdmin ? 'app_admin_icon_delete' : 'app_user_icon_delete',

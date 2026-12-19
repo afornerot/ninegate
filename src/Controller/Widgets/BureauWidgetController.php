@@ -6,6 +6,7 @@ use App\Repository\BookmarkRepository;
 use App\Repository\ItemCategoryRepository;
 use App\Repository\ItemRepository;
 use App\Repository\PageWidgetRepository;
+use App\Service\WidgetConfigResolver;
 use App\Service\WidgetConfigService;
 use App\Voter\WidgetVoter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,6 +28,7 @@ class BureauWidgetController extends AbstractController
         ItemCategoryRepository $itemCategoryRepository,
         BookmarkRepository $bookmarkRepository,
         WidgetConfigService $widgetConfigService,
+        WidgetConfigResolver $widgetConfigResolver,
         ?string $_route,
     ): Response {
         $pageWidget = $pageWidgetRepository->find($pageWidgetId);
@@ -37,11 +39,9 @@ class BureauWidgetController extends AbstractController
         $canManage = $this->isGranted(WidgetVoter::CAN_MANAGE, $pageWidget);
         $user = $this->getUser();
 
-        // Merge widget defaults with instance config using generic service
-        $configFields = $pageWidget->getWidget()?->getConfig() ?? [];
-        $widgetDefaults = $widgetConfigService->getDefaults($configFields);
+        // Merge defaults with instance config using resolver
         $instanceConfig = $pageWidget->getContent() ?? [];
-        $config = array_merge($widgetDefaults, $instanceConfig);
+        $config = $widgetConfigResolver->resolve($pageWidget->getWidget(), $instanceConfig);
 
         // Build query for accessible items (by group membership)
         $qb = $itemRepository->createQueryBuilder('i')

@@ -2,16 +2,17 @@
 
 namespace App\Form;
 
-use App\Form\Type\IconEntityType;
 use App\Entity\PageWidget;
 use App\Entity\Widget;
+use App\Form\Type\ColorType;
+use App\Form\Type\IconEntityType;
+use App\Repository\WidgetRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use App\Form\Type\ColorType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -35,6 +36,13 @@ class PageWidgetType extends AbstractType
                 'required' => false,
                 'placeholder' => '-- Sélectionnez un widget --',
                 'attr' => ['class' => 'form-select'],
+                'query_builder' => fn (WidgetRepository $repository) => $repository->createQueryBuilder('w')
+                    ->leftJoin('w.template', 't')
+                    ->where('w.enabled = true')
+                    ->andWhere('w.selectable = true')
+                    ->andWhere('w.isTemplate = false')
+                    ->andWhere('t IS NULL OR t.enabled = true')
+                    ->orderBy('w.title', 'ASC'),
             ]);
         }
 

@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+<hr>
+<p>Choisissez le type de widget à créer :</p>
+
+<div class="d-flex flex-wrap gap-3">
+    {% for tpl in templates %}
+        <a href="{{ path('app_admin_widget_submit', {template: tpl.id}) }}" class="card text-decoration-none" style="width: 16rem;">
+            <div class="card-body text-center">
+                {% if tpl.icon %}
+                    <img src="{{ bninefile(tpl.icon.route) }}" alt="" style="height: 48px; width: 48px; object-fit: contain; margin-bottom: 8px;">
+                {% endif %}
+                <div class="fw-bold">{{ tpl.title }}</div>
+                {% if tpl.description %}
+                    <div class="text-muted small mt-1">{{ tpl.description }}</div>
+                {% endif %}
+            </div>
+        </a>
+    {% else %}
+        <p class="text-muted">Aucun modèle de widget disponible.</p>
+    {% endfor %}
+</div>
+
+<div class="mt-3">
+    <a href="{{ path('app_admin_widget_list') }}" class="btn btn-secondary">Annuler</a>
+</div>
+{% endblock %}

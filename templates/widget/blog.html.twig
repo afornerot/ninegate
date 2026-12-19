@@ -8,7 +8,7 @@
             {% endif %}
             <div class="card-body bg-dark">
                 <div class="card-title mb-1">
-                    <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: pageWidget.page.slug}) }}" class="text-decoration-none">
+                    <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: pageWidget.page.slug}) }}" class="text-decoration-none stretched-link">
                         <h6 class="mb-0">{{ article.title }}</h6>
                     </a>
                 </div>
@@ -17,9 +17,6 @@
                     &middot;
                     <i class="fas fa-clock"></i> {{ article.createdAt|date('d/m/Y') }}
                 </p>
-                <a href="{{ path('app_blogarticle_view', {slug: article.slug, pageSlug: pageWidget.page.slug}) }}" class="btn btn-sm btn-primary">
-                    Lire la suite
-                </a>
             </div>
         </div>
     {% else %}

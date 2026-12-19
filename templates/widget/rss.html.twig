@@ -13,7 +13,9 @@
         {% for item in items %}
         <div class="blog-masonry-item bg-dark" data-rss-source="{{ item.source|default('') }}">
             <div class="card">
-                {% if item.image %}
+                {% if item.video %}
+                    <video src="{{ item.video }}" class="card-img-top rss-video" autoplay muted loop playsinline preload="metadata"></video>
+                {% elseif item.image %}
                     <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
                         <img src="{{ item.image }}" class="card-img-top" alt="{{ item.title }}">
                     </a>
