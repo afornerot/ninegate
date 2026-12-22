@@ -287,18 +287,16 @@ class TacheWidgetController extends AbstractController
         $taches = $qb->getQuery()->getResult();
 
         usort($taches, function ($a, $b) {
-            $statusOrder = ['in_progress' => 0, 'todo' => 1, 'done' => 2];
-            $sa = $statusOrder[$a->getStatus()] ?? 3;
-            $sb = $statusOrder[$b->getStatus()] ?? 3;
-            if ($sa !== $sb) return $sa <=> $sb;
-
             $da = $a->getDueDate();
             $db = $b->getDueDate();
             if ($da && !$db) return -1;
             if (!$da && $db) return 1;
-            if ($da && $db && $da != $db) return $da <=> $db;
+            if ($da && $db) {
+                $cmp = strcmp($da->format('Y-m-d'), $db->format('Y-m-d'));
+                if ($cmp !== 0) return $cmp;
+            }
 
-            return strcmp($a->getTitle(), $b->getTitle());
+            return strcasecmp($a->getTitle(), $b->getTitle());
         });
 
         return $taches;
