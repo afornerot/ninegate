@@ -117,6 +117,8 @@ class UserProvider implements UserProviderInterface
             $this->applyOptionalAttribute($user, $attributes, 'oidcMailAttribute', 'email');
         }
 
+        $this->em->flush();
+
         return $user;
     }
 
