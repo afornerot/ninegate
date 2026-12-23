@@ -36,8 +36,6 @@ class UserFixtures extends Fixture
         foreach ($admins as $admin) {
             $data[] = ['username' => $admin, 'email' => $this->parameterBag->get('appNoreply'), 'role' => 'ROLE_ADMIN', 'avatar' => '**public**/medias/avatar/admin.jpg'];
         }
-        $data[] = ['username' => 'master', 'email' => 'master@example.com', 'role' => 'ROLE_MASTER', 'avatar' => null];
-        $data[] = ['username' => 'user', 'email' => 'user@example.com', 'role' => 'ROLE_USER', 'avatar' => null];
 
         foreach ($data as $item) {
             $user = $this->userRepository->findOneBy(['username' => $item['username']]);
