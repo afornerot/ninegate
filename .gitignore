@@ -50,3 +50,6 @@ phpstan.neon
 
 # Clés de signature du handoff widget (ne pas committer)
 /config/jwt/*.pem
+
+# Généré par Symfony (aide IDE, non requis au runtime)
+/config/reference.php
