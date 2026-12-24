@@ -1,15 +1,18 @@
-{% if canManage and pageWidget %}
 <div class="widget-actions">
+    <button class="btn btn-sm btn-outline-secondary tache-toggle-done-btn" data-page-widget-id="{{ pageWidget.id }}" title="Afficher les tâches terminées">
+        <i class="fas fa-eye"></i>
+    </button>
+    {% if canManage and pageWidget %}
     <button class="btn btn-sm btn-outline-secondary tache-add-btn" data-page-widget-id="{{ pageWidget.id }}" title="Ajouter une tâche">
         <i class="fas fa-plus"></i>
     </button>
+    {% endif %}
 </div>
-{% endif %}
 
 {% if taches|length > 0 %}
 <div class="d-flex flex-column gap-2">
     {% for tache in taches %}
-        <div class="card tache-card" data-tache-id="{{ tache.id }}" data-page-widget-id="{{ pageWidget.id }}">
+        <div class="card tache-card{% if tache.status == 'done' %} tache-done d-none{% endif %}" data-tache-id="{{ tache.id }}" data-page-widget-id="{{ pageWidget.id }}">
             <div class="card-body py-2 px-3">
                 <div class="d-flex align-items-start justify-content-between gap-2">
                     <div class="flex-grow-1">

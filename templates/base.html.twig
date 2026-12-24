@@ -94,7 +94,7 @@
         {% if app_config.has('appThemeCss') and app_config.get('appThemeCss') %}
         <link rel="stylesheet" href="{{ asset(app_config.get('appThemeCss')) }}?v={{ 'now'|date('Ymd') }}">
         {% endif %}
-        <script src="{{ asset('lib/app/app.js') }}?v=20261218a"></script>
+        <script src="{{ asset('lib/app/app.js') }}?v=20261224a"></script>
 
         {% block javascripts %}{% endblock %}
     </head>

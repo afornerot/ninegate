@@ -645,3 +645,38 @@ $(document).ready(function () {
 	});
 });
 
+
+//== TACHE WIDGET =============================================================
+$(document).ready(function () {
+	function tacheShowDone(pwId) {
+		var stored = localStorage.getItem('tache-show-done-' + pwId);
+		return stored === '1';
+	}
+
+	function applyTacheShowDone($btn, show) {
+		var pwId = $btn.attr('data-page-widget-id');
+		var $card = $btn.closest('.page-widget-card');
+		if (!$card.length) {
+			$card = $btn.closest('[data-id]');
+		}
+		var $cards = $card.length ? $card.find('.tache-card.tache-done') : $('.tache-card.tache-done[data-page-widget-id="' + pwId + '"]');
+		$cards.toggleClass('d-none', !show);
+		$btn.data('show-done', show ? '1' : '0');
+		$btn.attr('title', show ? 'Masquer les tâches terminées' : 'Afficher les tâches terminées');
+		$btn.find('i').removeClass('fa-eye fa-eye-slash').addClass(show ? 'fa-eye-slash' : 'fa-eye');
+	}
+
+	$('.tache-toggle-done-btn').each(function () {
+		var $btn = $(this);
+		var pwId = $btn.attr('data-page-widget-id');
+		applyTacheShowDone($btn, tacheShowDone(pwId));
+	});
+
+	$(document).on('click', '.tache-toggle-done-btn', function () {
+		var $btn = $(this);
+		var pwId = $btn.attr('data-page-widget-id');
+		var show = !tacheShowDone(pwId);
+		localStorage.setItem('tache-show-done-' + pwId, show ? '1' : '0');
+		applyTacheShowDone($btn, show);
+	});
+});
