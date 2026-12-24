@@ -33,12 +33,12 @@
                                    class="carousel-slide-link"></a>
                             {% endif %}
                             {% if slide.title or slide.description %}
-                                <div class="carousel-caption">
+                                <div class="carousel-caption"{% if pageWidget.bodyFontColor %} style="color: {{ pageWidget.bodyFontColor }} !important;"{% endif %}>
                                     {% if slide.title %}
-                                        <h5>{{ slide.title }}</h5>
+                                        <h5{% if pageWidget.titleFontColor %} style="color: {{ pageWidget.titleFontColor }} !important;"{% endif %}>{{ slide.title }}</h5>
                                     {% endif %}
                                     {% if slide.description %}
-                                        <p>{{ slide.description }}</p>
+                                        <p{% if pageWidget.bodyFontColor %} style="color: {{ pageWidget.bodyFontColor }} !important;"{% endif %}>{{ slide.description }}</p>
                                     {% endif %}
                                 </div>
                             {% endif %}
