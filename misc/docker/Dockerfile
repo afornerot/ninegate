@@ -1,4 +1,4 @@
-FROM reg.cadoles.com/envole/nineapache:8.5
+FROM registry.terium.org/nine/nineapache:8.5
 
 USER root
 

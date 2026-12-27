@@ -10,7 +10,7 @@ services:
     volumes:
       - ./volume/postgres:/var/lib/postgresql/data
   ninegate:
-    image: reg.cadoles.com/envole/ninegate:latest
+    image: registry.terium.org/nine/ninegate:latest
     container_name: ninegate
     restart: unless-stopped
     build:
@@ -35,7 +35,7 @@ services:
       - ./volume/dex:/app/volume/dex
       - ../bnine/bNine-FilesBundle:/app/vendor/bnine/filesbundle:delegated
   openldap:
-    image: reg.cadoles.com/envole/openldap:2.6.8
+    image: registry.terium.org/nine/openldap:2.6.8
     container_name: ninegate-openldap
     restart: unless-stopped
     build:
