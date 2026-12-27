@@ -165,6 +165,19 @@ class PageTemplateFixtures extends Fixture
 </div>',
             ],
             [
+                'name' => 'Grille L Pleine + 4 Sous-colonnes',
+                'logo' => 'medias/icon/grid.png',
+                'template' => $responsive.'<div class="page-grid" style="grid-template-columns: 1fr;">
+    <div id="R1C1"></div>
+</div>
+<div class="page-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+    <div id="R2C1"></div>
+    <div id="R2C2"></div>
+    <div id="R2C3"></div>
+    <div id="R2C4"></div>
+</div>',
+            ],
+            [
                 'name' => 'Grille 3 Lignes (1+2+1)',
                 'logo' => 'medias/icon/grid.png',
                 'template' => $responsive.'<div class="page-grid" style="grid-template-columns: 1fr;">
