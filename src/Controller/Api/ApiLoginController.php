@@ -19,6 +19,9 @@ use Symfony\Component\Routing\Attribute\Route;
  * Le secret applicatif est présenté dans l'en-tête X-API-KEY. Le POST /api/login
  * identifie ensuite l'utilisateur par son username et renvoie les items
  * (raccourcis du Bureau) auxquels il a droit, groupés par catégorie.
+ *
+ * Si le champ username est omis (ou vide), seuls les items accessibles aux
+ * visiteurs (ROLE_VISITOR) sont renvoyés.
  */
 class ApiLoginController extends AbstractController
 {
@@ -45,19 +48,21 @@ class ApiLoginController extends AbstractController
         }
 
         $username = $payload['username'] ?? null;
-        if (!is_string($username) || '' === trim($username)) {
-            return new JsonResponse(['error' => 'Le champ username est requis'], Response::HTTP_BAD_REQUEST);
-        }
+        $user = null;
 
-        $user = $this->userRepository->findOneBy(['username' => mb_strtolower(trim($username))]);
-        if (null === $user) {
-            return new JsonResponse(['error' => 'Utilisateur introuvable'], Response::HTTP_NOT_FOUND);
+        if (is_string($username) && '' !== trim($username)) {
+            $user = $this->userRepository->findOneBy(['username' => mb_strtolower(trim($username))]);
+            if (null === $user) {
+                return new JsonResponse(['error' => 'Utilisateur introuvable'], Response::HTTP_NOT_FOUND);
+            }
+        } elseif (null !== $username && !is_string($username)) {
+            return new JsonResponse(['error' => 'Le champ username doit être une chaîne'], Response::HTTP_BAD_REQUEST);
         }
 
         $categories = $this->itemAccessService->findAccessibleByCategory($user);
 
         return new JsonResponse([
-            'user' => [
+            'user' => null === $user ? null : [
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
                 'displayName' => $user->getDisplayName(),

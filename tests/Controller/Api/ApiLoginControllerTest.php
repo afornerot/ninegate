@@ -73,9 +73,31 @@ class ApiLoginControllerTest extends TestCase
         $this->assertSame(401, $response->getStatusCode());
     }
 
-    public function testRejectsMissingUsername(): void
+    public function testReturnsVisitorItemsWithoutUsername(): void
     {
-        $response = $this->makeController(null)->login($this->makeRequest('{}'));
+        $category = new ItemCategory();
+        $category->setTitle('Public');
+
+        $item = new Item();
+        $item->setTitle('Accueil');
+        $item->setUrl('https://example.com');
+        $item->setCategory($category);
+
+        $response = $this->makeController(null, [
+            ['category' => $category, 'items' => [$item]],
+        ])->login($this->makeRequest('{}'));
+
+        $this->assertSame(200, $response->getStatusCode());
+
+        $data = json_decode($response->getContent(), true);
+        $this->assertNull($data['user']);
+        $this->assertCount(1, $data['categories']);
+        $this->assertSame('Accueil', $data['categories'][0]['items'][0]['title']);
+    }
+
+    public function testRejectsNonStringUsername(): void
+    {
+        $response = $this->makeController(null)->login($this->makeRequest('{"username":123}'));
 
         $this->assertSame(400, $response->getStatusCode());
     }

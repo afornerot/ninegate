@@ -27,14 +27,17 @@ class ItemAccessService
      */
     public function findAccessibleItems(?User $user, ?ItemCategory $category = null): array
     {
-        $groupItems = $this->itemRepository->createQueryBuilder('i')
-            ->leftJoin('i.groups', 'g')
-            ->leftJoin('g.userGroups', 'ug', 'WITH', 'ug.user = :user')
-            ->where('ug.user IS NOT NULL')
-            ->setParameter('user', $user)
-            ->distinct()
-            ->getQuery()
-            ->getResult();
+        $groupItems = [];
+        if (null !== $user) {
+            $groupItems = $this->itemRepository->createQueryBuilder('i')
+                ->leftJoin('i.groups', 'g')
+                ->leftJoin('g.userGroups', 'ug', 'WITH', 'ug.user = :user')
+                ->where('ug.user IS NOT NULL')
+                ->setParameter('user', $user)
+                ->distinct()
+                ->getQuery()
+                ->getResult();
+        }
 
         /** @var Item[] $allItems */
         $allItems = $this->itemRepository->createQueryBuilder('i')
