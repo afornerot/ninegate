@@ -6,6 +6,7 @@ use App\Repository\BookmarkRepository;
 use App\Repository\ItemCategoryRepository;
 use App\Repository\ItemRepository;
 use App\Repository\PageWidgetRepository;
+use App\Service\ItemAccessService;
 use App\Service\WidgetConfigResolver;
 use App\Service\WidgetConfigService;
 use App\Voter\WidgetVoter;
@@ -15,7 +16,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use SortDirection;
 
 class BureauWidgetController extends AbstractController
 {
@@ -29,6 +29,7 @@ class BureauWidgetController extends AbstractController
         BookmarkRepository $bookmarkRepository,
         WidgetConfigService $widgetConfigService,
         WidgetConfigResolver $widgetConfigResolver,
+        ItemAccessService $itemAccessService,
         ?string $_route,
     ): Response {
         $pageWidget = $pageWidgetRepository->find($pageWidgetId);
@@ -43,64 +44,12 @@ class BureauWidgetController extends AbstractController
         $instanceConfig = $pageWidget->getContent() ?? [];
         $config = $widgetConfigResolver->resolve($pageWidget->getWidget(), $instanceConfig);
 
-        // Build query for accessible items (by group membership)
-        $qb = $itemRepository->createQueryBuilder('i')
-            ->leftJoin('i.groups', 'g')
-            ->leftJoin('g.userGroups', 'ug', 'WITH', 'ug.user = :user')
-            ->where('ug.user IS NOT NULL')
-            ->setParameter('user', $user)
-            ->distinct();
-
-        // Filter by category if specified
+        $category = null;
         if (!empty($config['categoryId'])) {
             $category = $itemCategoryRepository->find($config['categoryId']);
-            if ($category) {
-                $qb->andWhere('i.category = :cat')->setParameter('cat', $category);
-            }
         }
 
-        $groupItems = $qb->orderBy('i.sortOrder', SortDirection::Ascending)->getQuery()->getResult();
-
-        // Also get items accessible by role (JSON field, filtered in PHP)
-        $allItemsQb = $itemRepository->createQueryBuilder('i')
-            ->orderBy('i.sortOrder', SortDirection::Ascending);
-
-        // Filter by category if specified
-        if (!empty($config['categoryId'])) {
-            $category = $itemCategoryRepository->find($config['categoryId']);
-            if ($category) {
-                $allItemsQb->andWhere('i.category = :cat')->setParameter('cat', $category);
-            }
-        }
-
-        $allItems = $allItemsQb->getQuery()->getResult();
-
-        $userRoles = $user ? $user->getRoles() : ['ROLE_VISITOR'];
-        $roleItems = array_filter($allItems, function ($item) use ($userRoles) {
-            $itemRoles = $item->getRoles() ?? [];
-            // "Tout le monde" : item accessible à tous si ROLE_VISITOR dans ses rôles
-            if (in_array('ROLE_VISITOR', $itemRoles)) {
-                return true;
-            }
-            return !empty(array_intersect($userRoles, $itemRoles));
-        });
-
-        // Merge and deduplicate
-        $itemsById = [];
-        foreach (array_merge($groupItems, $roleItems) as $item) {
-            $itemsById[$item->getId()] = $item;
-        }
-        $items = array_values($itemsById);
-
-        // Sort by category order first, then item order
-        usort($items, function ($a, $b) {
-            $catA = $a->getCategory()?->getSortOrder() ?? 0;
-            $catB = $b->getCategory()?->getSortOrder() ?? 0;
-            if ($catA !== $catB) {
-                return $catA <=> $catB;
-            }
-            return $a->getSortOrder() <=> $b->getSortOrder();
-        });
+        $items = $itemAccessService->findAccessibleItems($user, $category);
 
         // Separate favorites for virtual category : items favoris + bookmarks personnels (comme le widget favoris)
         $favoriteItems = [];

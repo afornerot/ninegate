@@ -23,6 +23,11 @@ security:
       pattern: ^/(_(profiler|wdt)|css|images|js)/
       security: false
 
+    api:
+      pattern: ^/api/
+      security: false
+      stateless: true
+
     main:
       pattern: ^/
       provider: sql_provider
