@@ -122,6 +122,9 @@
                 <div class="collapse navbar-collapse" id="navbarColor02">
                     <ul class="navbar-nav me-auto">
                         {% if app_pages is defined %}
+                            {% set totalPages = app_pages.get('group_orga_role')|length + app_pages.get('personal')|length + app_pages.get('work_group')|length %}
+                            {% set showPagesInNav = totalPages > 1 or app_pages.get('has_blogs') or app_pages.get('has_calendars') %}
+                            {% if showPagesInNav %}
                             {% if app_pages.get('group_orga_role') %}
                                 {% for page in app_pages.get('group_orga_role') %}
                                     <li class="nav-item">
@@ -178,6 +181,7 @@
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ path('app_calendars_all') }}">Calendriers</a>
                                 </li>
+                            {% endif %}
                             {% endif %}
                             {% if app.user and is_granted('page_create') %}
                                 <li class="nav-item">
