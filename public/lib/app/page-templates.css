@@ -19,6 +19,16 @@
     gap: 0.5rem;
 }
 
+/* Le max-width/margin:auto est porté par le conteneur .page-template ; les
+   grilles internes restent pleine largeur (dans un flex-column, margin auto
+   annulerait l'étirement et la grille se réduirait au contenu). */
+.page-template .page-grid {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
 /* Aperçu dans le formulaire de page : toujours en disposition desktop,
    cellules compactes pour rester lisible dans une carte étroite. */
 .page-template.page-template-preview {
