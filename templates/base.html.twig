@@ -91,6 +91,7 @@
         </style>
 
         <link rel="stylesheet" href="{{ asset('lib/app/app.css') }}?v=20261219e">
+        <link rel="stylesheet" href="{{ asset('lib/app/page-templates.css') }}?v=20261228b">
         {% if app_config.has('appThemeCss') and app_config.get('appThemeCss') %}
         <link rel="stylesheet" href="{{ asset(app_config.get('appThemeCss')) }}?v={{ 'now'|date('Ymd') }}">
         {% endif %}
@@ -183,31 +184,27 @@
                                 </li>
                             {% endif %}
                             {% endif %}
-                            {% if app.user and is_granted('page_create') %}
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ path('app_user_page_submit') }}" title="Nouvelle page">
-                                        <i class="fas fa-plus"></i>
-                                    </a>
-                                </li>
-                            {% endif %}
                     </ul>
-                </div>
-            
-                <div class="navbar-nav ms-auto ps-3 d-flex flex-row position-absolute" style="right: 15px; top:15px">
-                    {% if app.user %}
-                        {% if is_granted('ROLE_ADMIN') %}
-                            <a class="nav-link px-2" href="{{path('app_admin')}}"><i class="fa-solid fa-cog fa-2x"></i></a>
+
+                    <div class="navbar-nav ms-auto d-flex flex-row flex-wrap align-items-center">
+                        {% if app.user %}
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a class="nav-link px-2" href="{{path('app_admin')}}"><i class="fa-solid fa-cog fa-2x"></i></a>
+                            {% endif %}
+                            <a class="nav-link px-2" href="{{path('app_user_group_list')}}"><i class="fa-solid fa-users fa-2x"></i></a>
+                            {% if is_granted('page_create') %}
+                                <a class="nav-link px-2" href="{{ path('app_user_page_submit') }}" title="Nouvelle page"><i class="fas fa-plus fa-2x"></i></a>
+                            {% endif %}
+                            {% block navbar_extra %}{% endblock %}
+                            <a class="nav-link px-2" href="{{path('app_user')}}"><img src="{{bninefile(app.user.avatar)}}" alt="Profil" class="rounded-circle" style="height: 2.2rem; width: 2.2rem; object-fit: cover;"></a>
+                            <a class="nav-link px-2" href="{{path('app_logout')}}"><i class="fa-solid fa-right-from-bracket fa-2x"></i></a>
+                        {% else %}
+                            <a class="nav-link px-2" href="{{path('app_login')}}"><i class="fa-solid fa-right-to-bracket fa-2x"></i></a>
                         {% endif %}
-                        <a class="nav-link px-2" href="{{path('app_user_group_list')}}"><i class="fa-solid fa-users fa-2x"></i></a>
-                        {% block navbar_extra %}{% endblock %}
-                        <a class="nav-link px-2" href="{{path('app_user')}}"><img src="{{bninefile(app.user.avatar)}}" alt="Profil" class="rounded-circle" style="height: 2.2rem; width: 2.2rem; object-fit: cover;"></a>
-                        <a class="nav-link px-2" href="{{path('app_logout')}}"><i class="fa-solid fa-right-from-bracket fa-2x"></i></a>
-                    {% else %}
-                        <a class="nav-link px-2" href="{{path('app_login')}}"><i class="fa-solid fa-right-to-bracket fa-2x"></i></a>
-                    {% endif %}
-                
-                    <a class="navbar-toggler nav-link px-2" href="#" data-bs-toggle="collapse" data-bs-target="#navbarColor02" aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation"><i class="fa-solid fa-bars fa-2x"></i></a>
+                    </div>
                 </div>
+
+                <a class="navbar-toggler nav-link px-2" href="#" data-bs-toggle="collapse" data-bs-target="#navbarColor02" aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation"><i class="fa-solid fa-bars fa-2x"></i></a>
             </div>
         </nav>
         {% endif %}

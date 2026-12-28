@@ -23,7 +23,7 @@ class PageTemplateController extends AbstractController
             $data[] = [
                 'id' => $t->getId(),
                 'name' => $t->getName(),
-                'template' => $t->getTemplate(),
+                'template' => preg_replace('#<style\b[^>]*>.*?</style>#is', '', $t->getTemplate() ?? ''),
             ];
         }
 

@@ -308,10 +308,12 @@ document.addEventListener('DOMContentLoaded', function() {
             templates.forEach(function(t) {
                 var $card = $('<div class="template-card"></div>');
                 $card.attr('data-id', t.id);
-                $card.html(
-                    '<div class="template-name">' + t.name + '</div>' +
-                    '<div class="template-preview">' + t.template + '</div>'
-                );
+                var $preview = $('<div class="template-preview"></div>');
+                var $templateContent = $('<div></div>').html(t.template);
+                $templateContent.find('.page-template').addClass('page-template-preview');
+                $preview.append($templateContent.contents());
+                $card.append($('<div class="template-name"></div>').text(t.name));
+                $card.append($preview);
 
                 if (currentTemplateId && String(t.id) === String(currentTemplateId)) {
                     $card.addClass('selected');

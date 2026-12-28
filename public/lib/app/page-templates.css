@@ -1,0 +1,249 @@
+/* ==========================================================================
+ * Templates de grilles de pages — dispositions desktop, tablette et mobile.
+ *
+ * Chaque template porte une classe .tpl-* sur son conteneur .page-template.
+ * Les cellules sont identifiées par leur id R{row}C{col} ; les classes de
+ * placement (cell-left, cell-center, cell-right, subgrid-full) décrivent la
+ * disposition. Les media queries adaptent ensuite chaque grille :
+ *   - tablette  : ≤ 991.98px
+ *   - téléphone : ≤ 767.98px
+ *
+ * Les aperçus de templates dans le formulaire de page sont rendus dans un
+ * conteneur .page-template-preview : ils utilisent toujours la disposition
+ * desktop, quelle que soit la largeur de la fenêtre.
+ * ========================================================================== */
+
+.page-template {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Aperçu dans le formulaire de page : toujours en disposition desktop,
+   cellules compactes pour rester lisible dans une carte étroite. */
+.page-template.page-template-preview {
+    gap: 0;
+}
+
+.page-template.page-template-preview .page-grid {
+    gap: 0.25rem;
+    min-height: 0;
+}
+
+.page-template.page-template-preview .page-grid > div,
+.page-template.page-template-preview .page-subgrid > div {
+    min-height: 48px;
+}
+
+.page-template.page-template-preview .page-subgrid {
+    gap: 0 0.25rem;
+}
+
+.page-template .page-grid {
+    display: grid;
+    gap: 0.5rem;
+    min-height: 80px;
+}
+
+.page-template .page-grid > div {
+    min-width: 0;
+    min-height: 80px;
+}
+
+.page-template .page-subgrid {
+    display: grid;
+    gap: 0 0.5rem;
+    align-items: start;
+    min-width: 0;
+}
+
+.page-template .page-subgrid > div {
+    min-width: 0;
+}
+
+/* Dispositions génériques réutilisées par plusieurs templates */
+.page-template .page-grid.grid-full {
+    grid-template-columns: 1fr;
+}
+
+.page-template .page-grid.grid-2-cols {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.page-template .page-grid.grid-3-cols,
+.page-template.tpl-grid-3-equal .page-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.page-template .page-grid.grid-4-cols {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* --------------------------------------------------------------------------
+ * Grilles à 3 colonnes avec centre large
+ * ------------------------------------------------------------------------ */
+
+.page-template.tpl-grid-3-simple .page-grid {
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-areas: "left center right";
+    align-items: start;
+}
+
+.page-template.tpl-grid-3-center-large .page-grid {
+    grid-template-columns: 1fr 3fr 1fr;
+    grid-template-areas: "left center right";
+    align-items: start;
+}
+
+.page-template.tpl-grid-3-center-split .page-grid {
+    grid-template-columns: 1fr 3fr 1fr;
+    grid-template-areas: "left center right";
+    align-items: start;
+    row-gap: 0;
+}
+
+.page-template .cell-left {
+    grid-area: left;
+}
+
+.page-template .cell-center {
+    grid-area: center;
+}
+
+.page-template .cell-right {
+    grid-area: right;
+}
+
+.page-template.tpl-grid-3-center-split .cell-left,
+.page-template.tpl-grid-3-center-split .cell-right {
+    align-self: stretch;
+}
+
+/* Centre en 2 sous-colonnes : R1C2 pleine largeur, R2C1/R2C2 en dessous */
+.page-template.tpl-grid-3-center-split .page-subgrid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.page-template .subgrid-full {
+    grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+ * Grille 3 colonnes dont les côtés sont sur 2 lignes
+ * ------------------------------------------------------------------------ */
+
+.page-template.tpl-grid-3-sides-2lines .page-grid {
+    grid-template-columns: 1fr 1.5fr 1fr;
+    align-items: start;
+    row-gap: 0;
+}
+
+.page-template.tpl-grid-3-sides-2lines .page-subgrid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* --------------------------------------------------------------------------
+ * Grilles à 2 et 4 colonnes
+ * ------------------------------------------------------------------------ */
+
+.page-template.tpl-grid-2-equal .page-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.page-template.tpl-grid-2-large-left .page-grid {
+    grid-template-columns: 2fr 1fr;
+}
+
+.page-template.tpl-grid-2-large-right .page-grid {
+    grid-template-columns: 1fr 2fr;
+}
+
+.page-template.tpl-grid-4-equal .page-grid {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* --------------------------------------------------------------------------
+ * Tablette (≤ 991.98px)
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 991.98px) {
+    /* 3 colonnes égales : 2 colonnes, la 3e en pleine largeur */
+    .page-template:not(.page-template-preview) .page-grid.grid-3-cols {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-template:not(.page-template-preview) .page-grid.grid-3-cols > div:nth-child(3) {
+        grid-column: 1 / -1;
+    }
+
+    /* Centre large : le centre passe au-dessus, les côtés côte à côte */
+    .page-template:not(.page-template-preview).tpl-grid-3-simple .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-large .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .page-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-areas:
+            "center center"
+            "left right";
+        row-gap: 0.5rem;
+    }
+
+    /* 4 colonnes : 2 x 2 */
+    .page-template:not(.page-template-preview) .page-grid.grid-4-cols {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Côtés sur 2 lignes : les 3 blocs s'empilent, sous-colonnes conservées */
+    .page-template:not(.page-template-preview).tpl-grid-3-sides-2lines .page-grid {
+        grid-template-columns: 1fr;
+        row-gap: 0.5rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * Téléphone (≤ 767.98px)
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 767.98px) {
+    .page-template:not(.page-template-preview) .page-grid,
+    .page-template:not(.page-template-preview) .page-grid.grid-2-cols,
+    .page-template:not(.page-template-preview) .page-grid.grid-3-cols,
+    .page-template:not(.page-template-preview) .page-grid.grid-4-cols,
+    .page-template:not(.page-template-preview).tpl-grid-3-equal .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-simple .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-large .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-sides-2lines .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-2-equal .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-2-large-left .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-2-large-right .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-4-equal .page-grid,
+    .page-template:not(.page-template-preview) .page-subgrid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .page-subgrid,
+    .page-template:not(.page-template-preview).tpl-grid-3-sides-2lines .page-subgrid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Les centres larges s'empilent : centre, gauche, droite */
+    .page-template:not(.page-template-preview).tpl-grid-3-simple .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-large .page-grid,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .page-grid {
+        grid-template-areas:
+            "center"
+            "left"
+            "right";
+        row-gap: 0.5rem;
+    }
+
+    .page-template:not(.page-template-preview) .page-grid.grid-3-cols > div:nth-child(3) {
+        grid-column: auto;
+    }
+
+    .page-template:not(.page-template-preview) .subgrid-full {
+        grid-column: auto;
+    }
+
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .cell-left,
+    .page-template:not(.page-template-preview).tpl-grid-3-center-split .cell-right {
+        align-self: auto;
+    }
+}
