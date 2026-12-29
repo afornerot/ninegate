@@ -80,7 +80,7 @@
                 '.api-w-error { color: #b02a37; }',
                 '.api-w-error .api-w-code { display: inline-block; font-size: .75rem; color: #6c757d; margin-left: .35rem; }',
                 '.api-w-retry { margin-left: .5rem; font-size: .75rem; }',
-                '.api-w-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; padding: .15rem; }',
+                '.api-w-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; padding: .15rem; }',
                 '.api-w-card { position: relative; min-width: 0; padding: .85rem 1rem; border-radius: var(--bs-border-radius, .5rem); overflow: hidden; background-color: var(--api-w-accent, var(--bs-card-bg, #303030)); color: var(--app-bs-text-on-dark, #fff); border: 1px solid var(--bs-border-color, rgba(0,0,0,.15)); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.1); transition: box-shadow .15s ease, transform .15s ease; }',
                 ':host(:not([data-bordered="1"])) .api-w-card:not([data-colored="1"]) { background-color: var(--bs-card-bg, #303030); color: var(--bs-body-color, #fff); }',
                 ':host([data-bordered="1"]) .api-w-card:not([data-colored="1"]) { background-color: var(--bs-dark, #303030); color: var(--app-bs-text-on-dark, #fff); }',

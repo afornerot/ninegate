@@ -202,10 +202,14 @@
         grid-template-columns: repeat(2, 1fr);
     }
 
-    /* Côtés sur 2 lignes : les 3 blocs s'empilent, sous-colonnes conservées */
+    /* Côtés sur 2 lignes : les 3 blocs s'empilent, centre en premier */
     .page-template:not(.page-template-preview).tpl-grid-3-sides-2lines .page-grid {
         grid-template-columns: 1fr;
         row-gap: 0.5rem;
+    }
+
+    .page-template:not(.page-template-preview).tpl-grid-3-sides-2lines .page-grid > .page-subgrid:nth-child(2) {
+        order: -1;
     }
 }
 
