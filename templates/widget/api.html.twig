@@ -1,0 +1,54 @@
+{% if config is null %}
+    {% if canManage %}
+        {% if isAdmin %}
+        <div class="widget-actions">
+            <a href="{{ path('app_admin_widget_api_edit', {id: pageWidget.widget.id}) }}" class="btn btn-sm btn-outline-secondary" title="Configurer l'API">
+                <i class="fas fa-plug"></i> Configurer l'API
+            </a>
+        </div>
+        {% endif %}
+        <div class="text-muted small p-2"><i class="fas fa-plug"></i> Widget API non configuré.</div>
+    {% endif %}
+{% else %}
+    {% set showActions = canManage or (isUserSecretMode is defined and isUserSecretMode) %}
+    {% if showActions %}
+    <div class="widget-actions">
+        {% if not (missingSecret is defined and missingSecret) %}
+        <button type="button" class="btn btn-sm btn-outline-secondary api-widget-refresh" data-api-widget-id="{{ pageWidget.id }}" title="Rafraîchir">
+            <i class="fas fa-rotate"></i>
+        </button>
+        {% endif %}
+        {% if isUserSecretMode is defined and isUserSecretMode and secretUrl %}
+        <a href="{{ secretUrl }}" class="btn btn-sm btn-outline-secondary" title="Modifier ma clé API">
+            <i class="fas fa-key"></i>
+        </a>
+        {% endif %}
+        {% if canManage and isAdmin %}
+        <a href="{{ path('app_admin_widget_api_edit', {id: pageWidget.widget.id}) }}" class="btn btn-sm btn-outline-secondary" title="Configurer l'API">
+            <i class="fas fa-gear"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if missingSecret is defined and missingSecret %}
+    <div class="text-muted small p-2">
+        <i class="fas fa-key"></i> Ce widget nécessite votre secret / clé API.
+        <a href="{{ secretUrl }}" class="btn btn-sm btn-outline-secondary ms-1">
+            <i class="fas fa-key"></i> Renseigner mon secret
+        </a>
+    </div>
+    {% else %}
+    <api-widget
+        class="api-widget-root"
+        data-widget-id="{{ pageWidget.id }}"
+        data-fetch-url="{{ fetchUrl }}"
+        data-render-kind="{{ config.renderKind }}"
+        data-mapping-source="{{ config.mappingSource }}"
+        data-bordered="{{ pageWidget.withBorder ? '1' : '0' }}"
+        data-override="{{ config.override|default({})|json_encode|e('html_attr') }}"
+        data-height="{{ pageWidget.height ?: (pageWidget.widget.height ?: 280) }}"
+    ></api-widget>
+    <script src="{{ asset('lib/app/api-widget.js') }}?v=20261229a"></script>
+    {% endif %}
+{% endif %}

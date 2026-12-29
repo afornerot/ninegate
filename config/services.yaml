@@ -1,7 +1,10 @@
 parameters:
   appEnv: "%env(resolve:APP_ENV)%"
   appSecret: "%env(resolve:APP_SECRET)%"
-  appEncryptKey: "%env(resolve:APP_ENCRYPT_KEY)%"
+  appEncryptKey: "%env(default::APP_ENCRYPT_KEY)%"
+  appEncryptKeys: "%env(default::APP_ENCRYPT_KEYS)%"
+  appEncryptActiveKey: "%env(default::APP_ENCRYPT_ACTIVE_KEY)%"
+  apiWidgetAllowedHosts: "%env(default::API_WIDGET_ALLOWED_HOSTS)%"
   appName: "%env(resolve:APP_NAME)%"
   appNoreply: "%env(resolve:APP_NOREPLY)%"
   appAdmin: "%env(resolve:APP_ADMIN)%"

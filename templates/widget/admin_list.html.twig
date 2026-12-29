@@ -72,6 +72,11 @@
                         <i class="fas {{ widget.enabled ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
                     </a>
                     {% if not widget.code and not widget.isTemplate %}
+                        {% if widget.route == 'pagewidget_api' %}
+                            <a href="{{ path('app_admin_widget_api_edit', {id: widget.id}) }}" class="btn btn-sm btn-outline-primary" title="Configurer l'API">
+                                <i class="fas fa-plug"></i>
+                            </a>
+                        {% endif %}
                         <a href="{{ path('app_admin_widget_update', {id: widget.id}) }}" class="btn btn-sm btn-secondary" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>

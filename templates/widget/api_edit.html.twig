@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>{{ title }}</h1>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+
+<div class="d-flex gap-2 mb-3 align-items-center">
+    <a href="{{ backUrl }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Retour</a>
+    <button type="button" class="btn btn-outline-primary" id="apiPreviewBtn">
+        <i class="fas fa-flask"></i> Tester / Détecter
+    </button>
+    <button type="submit" form="apiConfigForm" class="btn btn-success ms-auto">
+        <i class="fas fa-save"></i> Enregistrer
+    </button>
+</div>
+
+<form id="apiConfigForm" method="post" action="{{ saveUrl }}" data-preview-url="{{ previewUrl }}">
+<input type="hidden" id="apiWidgetId" value="{{ widget.id }}">
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Requête</h5></div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <label class="form-label" for="apiUrl">URL</label>
+                    <input type="url" class="form-control" id="apiUrl" name="url" value="{{ config.url }}" required placeholder="https://api.exemple.fr/v1/stats">
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="apiMethod">Méthode</label>
+                        <select class="form-select" id="apiMethod" name="method">
+                            {% for m in ['GET', 'POST'] %}
+                                <option value="{{ m }}" {% if config.method == m %}selected{% endif %}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="apiAuthType">Authentification</label>
+                        <select class="form-select" id="apiAuthType" name="authType">
+                            <option value="none" {% if config.authType == 'none' %}selected{% endif %}>Aucune</option>
+                            <option value="bearer" {% if config.authType == 'bearer' %}selected{% endif %}>Bearer</option>
+                            <option value="api_key_header" {% if config.authType == 'api_key_header' %}selected{% endif %}>Clé API (en-tête)</option>
+                            <option value="api_key_query" {% if config.authType == 'api_key_query' %}selected{% endif %}>Clé API (query)</option>
+                            <option value="basic" {% if config.authType == 'basic' %}selected{% endif %}>Basic</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label" for="apiBodyFormat">Corps POST</label>
+                        <select class="form-select" id="apiBodyFormat" name="bodyFormat">
+                            <option value="json" {% if config.bodyFormat == 'json' %}selected{% endif %}>JSON</option>
+                            <option value="form" {% if config.bodyFormat == 'form' %}selected{% endif %}>Formulaire</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label" for="apiAuthName">Nom du header / paramètre (api_key)</label>
+                        <input type="text" class="form-control" id="apiAuthName" name="authName" value="{{ config.authName }}" placeholder="X-API-KEY">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label" for="apiAuthUsername">Utilisateur (basic)</label>
+                        <input type="text" class="form-control" id="apiAuthUsername" name="authUsername" value="{{ config.authUsername }}" autocomplete="off">
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="apiSecretMode">Mode du secret</label>
+                    <select class="form-select" id="apiSecretMode" name="secretMode">
+                        <option value="shared" {% if config.secretMode == 'shared' %}selected{% endif %}>Secret partagé (configuré par l'admin)</option>
+                        <option value="user" {% if config.secretMode == 'user' %}selected{% endif %}>Secret par utilisateur (saisi sur le widget de la page)</option>
+                    </select>
+                    <div class="form-text">En mode « par utilisateur », le secret saisi ci-dessous n'est utilisé que pour le test ; chaque utilisateur renseigne le sien dans la configuration du widget.</div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="apiSecret">Secret</label>
+                    <input type="password" class="form-control" id="apiSecret" name="secret" value="" autocomplete="new-password"
+                           placeholder="{{ config.hasSecret ? 'Secret enregistré — laisser vide pour conserver' : 'Aucun secret enregistré' }}">
+                    <div class="form-check mt-1">
+                        <input class="form-check-input" type="checkbox" id="apiClearSecret" name="clearSecret" value="1">
+                        <label class="form-check-label small" for="apiClearSecret">Effacer le secret enregistré</label>
+                    </div>
+                    <div class="form-text">Le secret est chiffré en base et n'est jamais renvoyé au navigateur.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header"><h5 class="mb-0">Rendu &amp; mapping</h5></div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <label class="form-label" for="apiRenderKind">Type de rendu</label>
+                    <select class="form-select" id="apiRenderKind" name="renderKind">
+                        <option value="chart" {% if config.renderKind == 'chart' %}selected{% endif %}>Chart</option>
+                        <option value="table" {% if config.renderKind == 'table' %}selected{% endif %}>Table</option>
+                        <option value="card" {% if config.renderKind == 'card' %}selected{% endif %}>Card</option>
+                    </select>
+                </div>
+                <div class="mb-2" id="apiChartTypeWrap">
+                    <label class="form-label" for="apiChartType">Type de graphique</label>
+                    <select class="form-select" id="apiChartType" name="chartType">
+                        {% set currentChartType = config.override.chartType|default('auto') %}
+                        <option value="auto" {% if currentChartType == 'auto' %}selected{% endif %}>Auto (ligne si dates, sinon barres)</option>
+                        <option value="line" {% if currentChartType == 'line' %}selected{% endif %}>Ligne</option>
+                        <option value="bar" {% if currentChartType == 'bar' %}selected{% endif %}>Barres</option>
+                        <option value="pie" {% if currentChartType == 'pie' %}selected{% endif %}>Camembert</option>
+                        <option value="doughnut" {% if currentChartType == 'doughnut' %}selected{% endif %}>Anneau</option>
+                        <option value="radar" {% if currentChartType == 'radar' %}selected{% endif %}>Radar</option>
+                    </select>
+                    <div class="form-text">Utilisé uniquement quand le type de rendu est « Chart ».</div>
+                </div>
+                <div class="mb-2" id="apiCardColorsWrap">
+                    <label class="form-label" for="apiCardColors">Couleurs des cartes</label>
+                    {% set currentCardColors = config.override.cardColors|default([]) %}
+                    <input type="text" class="form-control font-monospace" id="apiCardColors" name="cardColors"
+                           value="{{ currentCardColors is not empty ? (currentCardColors|keys|first is same as(0) ? currentCardColors|join(', ') : currentCardColors|json_encode) : '' }}"
+                           placeholder='Vide, liste "#375a7f, #00bc8c" ou JSON par label {"USD":"#e74c3c"}'>
+                    <div class="form-text">Vide = fond des cartes du thème. Liste = rotation des couleurs. JSON par label = couleur ciblée (ex. <code>{"USD":"#e74c3c"}</code>).</div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="apiMapping">Mapping (JSON)</label>
+                    <textarea class="form-control font-monospace" id="apiMapping" name="mapping" rows="6" placeholder='{"path":"data","xKey":"date","yKeys":["total"],"columns":[],"kpiFields":[]}'>{{ config.mapping ? config.mapping|json_encode(constant('JSON_PRETTY_PRINT')) : '' }}</textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="apiOverride">Surcharges manuelles (JSON)</label>
+                    <textarea class="form-control font-monospace" id="apiOverride" name="override" rows="4" placeholder='{"chartType":"line","pageSize":10,"xLabel":"Date","yLabel":"Total"}' >{{ config.override ? config.override|json_encode(constant('JSON_PRETTY_PRINT')) : '' }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label class="form-label" for="apiHeadersTemplate">En-têtes (JSON, placeholders {userId}, {username}, {email}…)</label>
+        <textarea class="form-control font-monospace" id="apiHeadersTemplate" name="headersTemplate" rows="5" placeholder='{"X-User":"{username}"}'>{{ config.headersTemplate ? config.headersTemplate|json_encode(constant('JSON_PRETTY_PRINT')) : '' }}</textarea>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label" for="apiParamsTemplate">Paramètres query (JSON)</label>
+        <textarea class="form-control font-monospace" id="apiParamsTemplate" name="paramsTemplate" rows="5" placeholder='{"user":"{username}"}'>{{ config.paramsTemplate ? config.paramsTemplate|json_encode(constant('JSON_PRETTY_PRINT')) : '' }}</textarea>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label" for="apiBodyTemplate">Corps POST (JSON)</label>
+        <textarea class="form-control font-monospace" id="apiBodyTemplate" name="bodyTemplate" rows="5" placeholder='{"user":"{username}"}'>{{ config.bodyTemplate ? config.bodyTemplate|json_encode(constant('JSON_PRETTY_PRINT')) : '' }}</textarea>
+    </div>
+</div>
+</form>
+
+<div class="card mb-3 d-none" id="apiPreviewCard">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">Aperçu / détection</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="apiApplyDetectionBtn">
+            <i class="fas fa-wand-magic-sparkles"></i> Appliquer la détection
+        </button>
+    </div>
+    <div class="card-body">
+        <div id="apiPreviewStatus" class="small mb-2"></div>
+        <div id="apiPreviewDetection" class="small mb-2"></div>
+        <div id="apiPreviewSample" class="small font-monospace" style="max-height: 240px; overflow: auto;"></div>
+        <hr>
+        <div id="apiPreviewRender"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('lib/app/api-widget.js') }}?v=20261229a"></script>
+<script src="{{ asset('lib/app/api-widget-admin.js') }}?v=20261229a"></script>
+{% endblock %}

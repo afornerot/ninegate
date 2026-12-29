@@ -62,6 +62,7 @@ security:
     - { path: ^/calendar/, roles: PUBLIC_ACCESS }
     - { path: ^/blog/, roles: PUBLIC_ACCESS }
     - { path: ^/(user|admin)/page/pagewidget/render, roles: PUBLIC_ACCESS }
+    - { path: ^/widget/api/\d+/fetch$, roles: PUBLIC_ACCESS }
     - { path: ^/admin, roles: ROLE_ADMIN }
     - { path: ^/master, roles: [ROLE_MASTER, ROLE_ADMIN] }
     - { path: ^/user, roles: [ROLE_USER, ROLE_MASTER, ROLE_ADMIN] }

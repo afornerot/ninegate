@@ -322,6 +322,24 @@ class WidgetFixtures extends Fixture implements DependentFixtureInterface
                     'ttl' => ['type' => 'integer', 'label' => 'Durée de vie du jeton (s)', 'default' => 60, 'min' => 10, 'userEditable' => false],
                 ],
             ],
+            [
+                'code' => 'api',
+                'title' => 'API (widget)',
+                'description' => 'Interroge une API HTTP (GET/POST) et affiche un graphique, un tableau ou des cartes.',
+                'route' => 'pagewidget_api',
+                'icon' => 'browser',
+                'titleBgColor' => null,
+                'titleFontColor' => null,
+                'bodyBgColor' => null,
+                'bodyFontColor' => null,
+                'withBorder' => true,
+                'withTitle' => true,
+                'height' => null,
+                'hideIfEmpty' => true,
+                'isTemplate' => true,
+                'selectable' => false,
+                'config' => [],
+            ],
         ];
 
         foreach ($data as $item) {
